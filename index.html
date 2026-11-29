@@ -272,12 +272,16 @@ button.row:active{background:var(--surface)}
 
 .sheet>*{flex-shrink:0}
 .sheet.noanim,.sheetwrap.noanim .dim{animation:none!important}
-.sheet.tall{max-height:90%;padding-bottom:0}
+.sheet.tall{height:90%;max-height:90%;padding-bottom:0}
 .sheet .search{height:48px;border-radius:4px;border:1px solid var(--line);background:var(--ground);padding:0 14px 0 40px;font-size:16px;width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239A9AA0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5L17 17'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px 15px}
 .sheet .search:focus{outline:none;border-color:var(--accent)}
 .hscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll .chip{flex:none}
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.addbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lnk{text-decoration:underline;text-underline-offset:3px;color:var(--fg)}
+.sheet a.main,.sheet a.addbtn{text-decoration:none}
 .librow{min-height:60px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0}
 .librow[hidden]{display:none}
 .librow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -572,6 +576,7 @@ var I={
   checkS:'<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>',
   gearS:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2" fill="#0B0B0C"/><circle cx="13" cy="14" r="2" fill="#0B0B0C"/></svg>',
   x:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  play:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.4-2.8z" style="fill:currentColor"/></svg>',
   pin:'<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7h22" stroke="#0B0B0C" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="27" cy="7" r="6" fill="#0B0B0C"/></svg>'
 };
 function top(backAct,mid,right){return'<div class="top">'+(backAct?'<button class="icon" data-a="'+backAct+'" aria-label="Back">'+I.back+'</button>':'<span style="width:44px"></span>')+'<span class="lbl mid">'+esc(mid||'')+'</span>'+(right||'<span style="width:44px"></span>')+'</div>'}
@@ -667,7 +672,6 @@ VIEW.today=function(){var p=prog(),m=mainSessions(p),nx=nextSession(),ramp=!S.ac
   var wc=weekCount(),tg=Math.max(1,p.days||m.length),bars='';for(var i=0;i<tg;i++)bars+='<i class="'+(i<wc?'on':'')+'"></i>';
   h+='<div class="mt32 gap12"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">This week</span><span style="font-size:14px"><span class="num" style="font-size:22px">'+wc+'</span> of '+tg+' workouts</span></div>'+weekStrip()+'</div>';
   h+=monthHl();
-  if(!S.workouts.length&&!S.sample)h+='<div class="note mt24"><span>New here? Load example workouts to see how History and Progress look.</span><button class="txt" data-a="sampleOn">Load</button></div>';
   return{body:h,foot:'<div class="foot"><button class="main" data-a="openSession" data-id="'+nx.id+'" data-ramp="1">Start '+esc(nx.name)+I.arrow+'</button></div>'+nav('today')}};
 function lastWk(sid){for(var i=S.workouts.length-1;i>=0;i--)if(S.workouts[i].sessionId===sid)return S.workouts[i];return null}
 function whenStr(ts){var t=new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),d=dayDiff(Date.now(),ts);return d<=0?'today at '+t:d===1?'yesterday at '+t:ago(ts).toLowerCase()}
@@ -742,6 +746,7 @@ VIEW.log=function(){var a=S.active;if(!a)return VIEW.today();var e=a.entries[a.i
   h+='<div class="inline mt12" style="gap:12px">'+(slotFor(e)?'<button class="chip" data-a="sheet" aria-label="Swap machine or variation">'+esc(e.optionName||'Options')+I.swap+'</button>':'')+'<span class="quiet" style="font-size:13px;line-height:1.45">'+(LA?'Last done '+ago(LA.wk.end).toLowerCase():'First time')+(best?'<br>Best '+esc(fmtSet(best,e.kind))+(time||!best.w?'':' '+S.unit):'')+'</span></div>';
   if(o&&['machine','cable','smith'].indexOf(eq)>=0){if(V.noteEdit)h+='<form class="inline mt8" data-f="note"><label for="note-in" class="vh">Your setup</label><input class="field" id="note-in" value="'+esc(o.note||'')+'" placeholder="Seat 4, knee pad 2" maxlength="60" autocomplete="off"><button class="mini" aria-label="Save setting">'+I.checkS+'</button></form>';
     else h+='<button class="note-btn mt8" data-a="noteEdit">'+I.gearS+(o.note?'<span>'+esc(o.note)+'</span>':'<span class="quiet">Note your setup, like seat height</span>')+'</button>'}
+  h+='<button class="note-btn" data-a="vidOpen">'+I.play+'<span>How-to video</span></button>';
   var pw=painLast(e);if(pw)h+='<div class="alert mt12"><b>You noted pain here last time</b><p>'+esc(ago(pw.end))+'. Try a lighter weight or another option. If it keeps hurting, stop and get it checked.</p></div>';
   var dc=S.limits.drop.on?dropCount(key):0;if(dc>=S.limits.drop.v)h+='<div class="alert mt12"><b>Getting weaker '+dc+' sessions in a row</b><p>That can mean you need more rest. A lighter week often brings the numbers back.</p></div>';
   if(!time){var cust=!catFind(e.name);h+='<div class="eqrow mt16"><span class="lbl">'+EQ[eq]+'</span>'+(cust?'<button class="txt sm" data-a="eqPick" aria-expanded="'+(V.eqPick?'true':'false')+'">'+(V.eqPick?'Done':'Change')+'</button>':'')+'</div>';
@@ -779,7 +784,20 @@ VIEW.log=function(){var a=S.active;if(!a)return VIEW.today();var e=a.entries[a.i
   if(full){f+=nxt!=null?'<button class="main" data-a="openLog" data-i="'+nxt+'">Next: '+esc(a.entries[nxt].name)+I.arrow+'</button>':'<button class="main" data-a="finish">Finish workout'+I.check+'</button>';
     f+='<button class="main ghost" data-a="logSet">Log an extra '+(time?'round':'set')+'</button>'}
   else f+='<button class="main" data-a="logSet">Log '+(time?'round ':'set ')+(i+1)+I.check+'</button>';
-  return{body:h,foot:f+'</div>',sheet:V.sheet?swapSheet(e):''}};
+  return{body:h,foot:f+'</div>',sheet:V.vid?vidSheet(e):V.sheet?swapSheet(e):''}};
+/* How-to videos: a saved link per exercise. YouTube links play inside Notch; anything else opens in the browser. */
+function vidKey(n){return String(n).toLowerCase()}
+function vidUrl(n){return(S.links||{})[vidKey(n)]||''}
+function okUrl(u){return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(u)}
+function ytId(u){var m=String(u).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/i);return m?m[1]:''}
+function ytSearch(n){return'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' exercise proper form')}
+function vidSheet(e){var u=vidUrl(e.name),id=ytId(u),ed=V.vidEdit||!u;
+  var h='<div class="sheetwrap"><button class="dim" data-a="vidClose" aria-label="Close"></button><section class="sheet" aria-label="How-to video"><div class="grab" aria-hidden="true"></div><div class="top"><h2 class="disp" style="font-size:30px;line-height:1">'+esc(e.name)+'</h2><button class="icon" style="background:var(--raised)" data-a="vidClose" aria-label="Close">'+I.x+'</button></div>';
+  if(u&&id)h+='<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&modestbranding=1" title="'+esc(e.name)+' how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="quiet sm">Needs an internet connection. If it won\'t play here, <a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">open it in YouTube</a>.</p>';
+  else if(u)h+='<a class="main" href="'+esc(u)+'" target="_blank" rel="noopener">Open your video'+I.arrow+'</a><p class="quiet sm">Only YouTube videos and Shorts can play inside Notch.</p>';
+  if(ed)h+=(u?'':'<p class="soft">No video saved for this exercise yet. Find one on YouTube, copy its link, and paste it here. YouTube videos and Shorts then play right inside Notch.</p><a class="addbtn" href="'+esc(ytSearch(e.name))+'" target="_blank" rel="noopener">'+I.play+' Search YouTube</a>')+'<form class="inline" data-f="vidSave"><label for="vid-in" class="vh">Video link</label><input class="field" id="vid-in" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a YouTube link" value="'+esc(u)+'" autocomplete="off"><button class="mini" aria-label="Save link">'+I.checkS+'</button></form>'+(u?'<button class="txt" data-a="vidRm">Remove link</button>':'');
+  else h+='<button class="txt" data-a="vidEdit">Change video</button>';
+  return h+'<div style="height:calc(8px + env(safe-area-inset-bottom,0px))"></div></section></div>'}
 function nextTodo(a){for(var k=1;k<=a.entries.length;k++){var j=(a.idx+k)%a.entries.length;if(j!==a.idx&&a.entries[j].sets.length<a.entries[j].target)return j}return null}
 function slotFor(e){var x=e.slotId&&slotById(e.slotId);return x?x.sl:(e.loose||null)}
 function useOption(o){var a=S.active,e=a.entries[a.idx];
@@ -875,7 +893,7 @@ function progSessions(cut){var p=prog(),h='<div class="gap8 mt16">',any=false;
   if(!any)return'<p class="soft mt16">No sessions from this program in this time range.</p>';
   return h+'</div><p class="quiet sm mt12">The line shows weight lifted each time. Hollow dots are easing-back sessions, left out of the comparison.</p>'}
 VIEW.progress=function(){var all=keysWithHistory(),h='<h1 class="disp" style="font-size:64px">Progress</h1>';
-  if(!all.length)return{body:h+'<p class="soft mt16">Finish a workout and your progress shows up here: the heaviest set for each exercise over time, and how many workouts you do each week.</p>'+(S.sample?'':'<div class="note mt24"><span>Want a preview? Load example workouts.</span><button class="txt" data-a="sampleOn">Load</button></div>'),foot:nav('progress')};
+  if(!all.length)return{body:h+'<p class="soft mt16">Finish a workout and your progress shows up here: the heaviest set for each exercise over time, and how many workouts you do each week.</p>',foot:nav('progress')};
   var cur=all[0];all.forEach(function(x){if(x.k===V.key)cur=x});
   var range=V.range||'all',cut=range==='4w'?Date.now()-28*DAY:range==='3m'?Date.now()-91*DAY:0,pt=V.ptab||'all';
   h+='<div class="seg mt12" role="tablist">'+[['all','Overall'],['ses','Sessions'],['ex','Exercises']].map(function(t){return'<button role="tab" class="'+(pt===t[0]?'on':'')+'" aria-selected="'+(pt===t[0])+'" data-a="ptab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
@@ -912,6 +930,7 @@ function makeSheet(){var M=V.lib.make,ch=eqChoices(),ok=M.name.trim()&&Object.ke
   h+='<h3 class="lbl mt12">What does it use?</h3><p class="quiet sm" style="margin-top:-4px">Pick one or more. You can switch between them while you train.</p><div class="chips">'+ch.map(function(e){var on=!!M.eq[e];return'<button class="chip'+(on?' on':'')+'" data-a="mkEq" data-e="'+esc(e)+'" aria-pressed="'+on+'">'+esc(e)+'</button>'}).join('')+'</div>';
   h+='<form class="inline" data-f="mkEqNew"><label for="mk-eq" class="vh">Add your own equipment</label><input class="field" id="mk-eq" placeholder="Your own, e.g. Kettlebell" maxlength="24" autocomplete="off"><button class="mini" aria-label="Add equipment">+</button></form>';
   h+='<h3 class="lbl mt12">Muscle group <span class="quiet" style="text-transform:none;letter-spacing:0">(optional)</span></h3><div class="chips">'+GROUPS.filter(function(x){return x!=='All'&&x!=='Mine'&&x!=='Cardio'}).map(function(x){var on=M.g===x;return'<button class="chip'+(on?' on':'')+'" data-a="mkGroup" data-g="'+x+'" aria-pressed="'+on+'">'+x+'</button>'}).join('')+'</div>';
+  h+='<label class="lbl mt12" for="mk-url">How-to video <span class="quiet" style="text-transform:none;letter-spacing:0">(optional)</span></label><input class="field" id="mk-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a YouTube link" autocomplete="off" value="'+esc(M.url||'')+'"><p class="quiet sm" style="margin-top:-4px">YouTube videos and Shorts play inside Notch while you log.</p>';
   h+='<div class="sheetfoot"><button class="main" id="mk-save" data-a="mkSave"'+(ok?'':' disabled')+'>Save exercise'+I.check+'</button></div>';
   return h+'</section></div>'}
 function libSheet(){if(V.lib.make)return makeSheet();var L=V.lib,g=L.g||'All',q=(L.q||'').trim().toLowerCase(),items=allEx(),inSes={};
@@ -985,7 +1004,7 @@ VIEW.settings=function(){var h=top(V.from==='profile'?'toProfile':'home','Settin
     return'<div class="limrow'+(L.on?'':' off')+'"><div class="inline" style="justify-content:space-between"><span style="font-size:14px;font-weight:600">'+m[0]+'</span>'+sw('limToggle',k,L.on,m[0])+'</div><div class="step"><button data-a="limStep" data-k="'+k+'" data-d="-1" aria-label="Lower limit"'+(L.on?'':' disabled')+'>−</button><span><span class="num">'+L.v+'</span><span class="soft sm">'+m[1]+'</span></span><button data-a="limStep" data-k="'+k+'" data-d="1" aria-label="Raise limit"'+(L.on?'':' disabled')+'>+</button></div></div>'}).join('')+'</div>';
   if(S.noEq.length)h+='<h2 class="lbl mt24">Not at your gym</h2><div class="list mt8">'+S.noEq.map(function(k){var q=k.split('|');return'<div class="row" style="min-height:52px"><span class="nm"><b style="font-size:15px">'+esc(cap(q[0]))+'</b><span>'+esc(cap(q[1]))+'</span></span><button class="txt sm" data-a="showEq" data-k="'+esc(k)+'">Show again</button></div>'}).join('')+'</div>';
   h+='<div class="inline mt24" style="justify-content:space-between"><span><b style="font-size:15px;font-weight:600">Vibrate on taps</b><br><span class="quiet sm">Works on Android. iPhone browsers don\'t allow it.</span></span>'+sw('haptics','',S.haptics!==false,'Vibrate on taps')+'</div>';
-  h+='<h2 class="lbl mt24">Try things out</h2><div class="chips mt8"><button class="chip" data-a="sampleOn" data-off="0">Example workouts</button><button class="chip" data-a="sampleOn" data-off="16">Examples with a 16-day break</button>'+(S.sample?'<button class="chip dash" data-a="sampleOff">Clear examples</button>':'')+'<button class="chip" data-a="replayIntro">Show the intro again</button></div><p class="quiet mt8" style="font-size:13px">Example workouts use made-up numbers so you can see the charts and the easing-back mode. Clearing them keeps your own workouts.</p>';
+  h+='<h2 class="lbl mt24">Intro</h2><div class="chips mt8">'+(S.sample?'<button class="chip dash" data-a="sampleOff">Clear example workouts</button>':'')+'<button class="chip" data-a="replayIntro">Show the intro again</button></div>'+(S.sample?'<p class="quiet mt8" style="font-size:13px">Clearing the example workouts keeps your own workouts.</p>':'');
   h+='<h2 class="lbl mt24">Your data</h2><p class="soft mt8" style="font-size:14px">Everything is saved in this browser, on this device only. Nobody else can see it and it doesn\'t sync. Clearing your browser data erases it.</p><button class="txt mt8'+(armed('wipe')?' warn':'')+'" data-a="wipe" style="align-self:flex-start;padding:0">'+(armed('wipe')?'Tap again to erase everything':'Erase everything and start over')+'</button>';
   return{body:h,foot:'',after:function(){if(V.focus==='limits'){var el=$('limits');if(el)el.scrollIntoView()}}}};
 VIEW.splash=function(){var st='';for(var k=0;k<6;k++)st+='<i class="'+(k===3?'hit':'')+'" style="--k:'+k+'"></i>';
@@ -993,8 +1012,8 @@ VIEW.splash=function(){var st='';for(var k=0;k<6;k++)st+='<i class="'+(k===3?'hi
     after:function(){clearTimeout(V.timer);V.timer=setTimeout(function(){if(V.name==='splash')ACT.skipSplash()},RM?900:2500)}}};
 function obBars(k){var s='';for(var i=0;i<3;i++)s+='<i class="'+(i<=k?'on':'')+'"></i>';return'<div class="bars" role="img" aria-label="Step '+(k+1)+' of 3" style="grid-template-columns:repeat(3,minmax(0,1fr));width:120px">'+s+'</div>'}
 function obTop(k,back){return'<div class="top">'+(back?'<button class="icon" data-a="obGo" data-v="'+back+'" aria-label="Back">'+I.back+'</button>':'<span style="width:44px"></span>')+obBars(k)+'<span style="width:44px"></span></div>'}
-VIEW.welcome=function(){var h=obTop(0)+'<div class="lbl acc mt32">Welcome to Notch</div><h1 class="disp mt12 hero" style="font-size:68px">Pick up where you left off</h1>';
-  h+='<div class="gap16 mt32">'+[['01','Your program, in order','Set up Push, Pull, Legs or your own split. Notch lines up the next session for you.'],['02','Last time and your best, on every set','See what you lifted last time before you start, even after switching machines.'],['03','A gentle restart after a break','After two weeks or more off, Notch starts you lighter and builds you back up.']].map(function(r,i){return'<div class="feat" style="--i:'+i+'"><span class="num">'+r[0]+'</span><div><b>'+r[1]+'</b><p>'+r[2]+'</p></div></div>'}).join('')+'</div>';
+VIEW.welcome=function(){var h=obTop(0)+'<div class="lbl acc mt32">Welcome to Notch</div><h1 class="disp mt12 hero" style="font-size:clamp(44px,13vw,60px)">Track your workouts.<br>Improve your lifts.</h1><p class="soft mt12">Log every session, track your weights, and measure your progress over time.</p>';
+  h+='<div class="gap16 mt32">'+[['01','Your workout plan','Choose your training split and keep your workouts organised. Notch helps you follow your planned sessions.'],['02','Your previous performance','See your previous weights and best sets while logging your workout, even when you switch machines.'],['03','Resume after a break','After two weeks or more away, Notch adjusts your starting weights to help you ease back into training.']].map(function(r,i){return'<div class="feat" style="--i:'+i+'"><span class="num">'+r[0]+'</span><div><b>'+r[1]+'</b><p>'+r[2]+'</p></div></div>'}).join('')+'</div>';
   return{body:h,foot:'<div class="foot"><button class="main" data-a="obGo" data-v="onbProgram">Get started'+I.arrow+'</button><p class="quiet center sm" style="padding:6px 0">No account needed. Your workouts stay on this device.</p></div>'}};
 var CSN=['Push','Pull','Legs','Upper','Lower','Full body','Chest','Back','Shoulders','Arms','Cardio & abs'],CSL={'push':'push','pull':'pull','legs':'leg','leg':'leg','upper':'upper','lower':'lower','full body':'full','chest':'chest','back':'back','shoulders':'shoulders','arms':'arms','cardio & abs':'cardio'};
 VIEW.onbProgram=function(){var mode=V.obMode||'ready',sel=V.tpl||'pplu',cs=V.cs||[],h=obTop(1,'welcome')+'<h1 class="disp mt24" style="font-size:52px">Pick your split</h1><p class="soft mt8">A split is how you divide your training across the week.</p>';
@@ -1014,13 +1033,14 @@ VIEW.onbSetup=function(){var h=obTop(2,'onbProgram')+'<h1 class="disp mt24" styl
   h+='<h2 class="lbl mt24">Smallest weight jump</h2><div class="chips mt8">'+[1,2.5,5].map(function(s){return'<button class="chip'+(S.step===s?' on':'')+'" data-a="stepSize" data-s="'+s+'" aria-pressed="'+(S.step===s)+'">'+s+' '+S.unit+'</button>'}).join('')+'</div>';
   h+='<h2 class="lbl mt24">Rest between sets</h2><div class="step mt8"><button data-a="restLen" data-d="-15" aria-label="15 seconds less">−</button><span><span class="num">'+(S.rest?Math.floor(S.rest/60)+':'+('0'+S.rest%60).slice(-2):'Off')+'</span></span><button data-a="restLen" data-d="15" aria-label="15 seconds more">+</button></div>';
   h+='<div class="alert mt24" style="border-left-color:var(--line)"><b>Pause alerts are on</b><p>Notch suggests a rest day after '+S.limits.streak.v+' days in a row and flags big jumps above your best. Change or turn them off in Settings.</p></div>';
-  return{body:h,foot:'<div class="foot"><button class="main" data-a="obFinish">Start training'+I.check+'</button>'+(V.tour?'':'<button class="txt" data-a="obFinish" data-sample="1">Preview with example workouts</button><p class="quiet center sm">Adds five weeks of made-up workouts so you can see History and Progress. Clear them any time.</p>')+'</div>'}};
+  return{body:h,foot:'<div class="foot"><button class="main" data-a="obFinish">Start training'+I.check+'</button>'+'</div>'}};
 /* ---------- render + events ---------- */
 function go(name,params){V=Object.assign({name:name},params||{});render(true)}
 function render(resetScroll){WH={};var fn=VIEW[V.name]||VIEW.today,o=fn(),old=app.querySelector('.scr'),st=old&&!resetScroll?old.scrollTop:0,fid=document.activeElement&&document.activeElement.id,entering=V.name!==lastView;lastView=V.name;
-  var osh=app.querySelector('.sheet'),shTop=osh?osh.scrollTop:0;
+  var osh=app.querySelector('.sheet'),shTop=osh?osh.scrollTop:0,hs={};app.querySelectorAll('.hscroll[aria-label]').forEach(function(x){hs[x.getAttribute('aria-label')]=x.scrollLeft});
   app.innerHTML='<div class="scr'+(entering?' in':'')+(o.cls?' '+o.cls:'')+'">'+o.body+'</div>'+(o.foot||'')+(o.sheet||'');
-  var nsh=app.querySelector('.sheet');if(nsh&&osh){nsh.classList.add('noanim');nsh.parentNode.classList.add('noanim');if(nsh.getAttribute('aria-label')===osh.getAttribute('aria-label'))nsh.scrollTop=shTop}
+  var nsh=app.querySelector('.sheet');if(nsh&&osh){nsh.classList.add('noanim');nsh.parentNode.classList.add('noanim');if(nsh.getAttribute('aria-label')===osh.getAttribute('aria-label'))nsh.scrollTop=V.sheetTop0?0:shTop}V.sheetTop0=false;
+  app.querySelectorAll('.hscroll[aria-label]').forEach(function(x){var k=x.getAttribute('aria-label');if(k in hs)x.scrollLeft=hs[k]});
   var sc=app.querySelector('.scr');if(sc)sc.scrollTop=st;
   app.querySelectorAll('.wheel').forEach(bindWheel);
   if(fid&&!resetScroll){var el=$(fid);if(el&&(el.classList.contains('wheel')||(el.tagName==='INPUT'&&el.type!=='checkbox')))try{el.focus({preventScroll:true})}catch(e){}}
@@ -1058,7 +1078,7 @@ var ACT={
     a.draft=null;buzz(6);save();render()},
   libOpen:function(d){V.lib={for:d.for,id:V.id,sel:{},g:'All',q:''};render();V.lib.shown=true},
   libClose:function(){V.lib=null;render()},
-  libGroup:function(d){V.lib.g=d.g;render()},
+  libGroup:function(d){if(V.lib.g===d.g)return;V.lib.g=d.g;V.sheetTop0=true;render()},
   libTog:function(d,t){var L=V.lib,on=!L.sel[d.n];if(on)L.sel[d.n]=1;else delete L.sel[d.n];t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);buzz(5);var n=Object.keys(L.sel).length,b=$('lib-add');if(b){b.disabled=!n;b.innerHTML=libLabel(n)+I.check}},
   libNew:function(){var nm=(V.lib.q||'').trim();V.lib.make={name:nm?nm.charAt(0).toUpperCase()+nm.slice(1):'',eq:{},g:['All','Mine','Cardio'].indexOf(V.lib.g)<0?V.lib.g:''};render();var f=$('mk-name');if(f&&!nm)try{f.focus()}catch(e){}},
   mkBack:function(){V.lib.make=null;render()},
@@ -1066,6 +1086,7 @@ var ACT={
   mkGroup:function(d){var M=V.lib.make;M.g=M.g===d.g?'':d.g;render()},
   mkSave:function(){var M=V.lib.make,nm=M.name.trim();if(!nm)return;nm=nm.charAt(0).toUpperCase()+nm.slice(1);var eq=eqChoices().filter(function(e){return M.eq[e]});if(!eq.length)return;
     if(catFind(nm)){toast('<b>'+esc(nm)+'</b> is already in the list');return}
+    var url=(M.url||'').trim();if(url&&!okUrl(url)){toast('That video link doesn\'t look right. Copy it from the Share button in YouTube.');return}if(url){S.links=S.links||{};S.links[vidKey(nm)]=url.slice(0,300)}
     S.custom=S.custom||[];var c=customFind(nm);if(c){c.eq=eq;c.g=M.g||c.g||''}else S.custom.push({name:nm,eq:eq,g:M.g||''});
     V.lib.make=null;V.lib.sel[nm]=1;V.lib.q='';V.lib.g='All';save();render();toast('<b>'+esc(nm)+'</b> saved. Find it under Yours.')},
   libAdd:function(){var L=V.lib,names=Object.keys(L.sel);if(!names.length)return;
@@ -1100,6 +1121,9 @@ var ACT={
   replayIntro:function(){var k=null,cur=prog();for(var t in TPL)if(TPL[t].name===cur.name)k=t;go('splash',{tour:true,tpl:k||'keep'})},
   eqPick:function(){V.eqPick=!V.eqPick;render()},
   setEq:function(d){var a=S.active,e=a.entries[a.idx],o=optRec(e);if(o)o.eq=d.eq;e.eq=d.eq;var x=draft();x.plates=null;if(d.eq==='body')x.w=0;V.eqPick=false;save();render()},
+  vidOpen:function(){V.vid=true;V.vidEdit=false;render()},vidClose:function(){V.vid=false;V.vidEdit=false;render()},
+  vidEdit:function(){V.vidEdit=true;render();var el=$('vid-in');if(el)try{el.focus()}catch(x){}},
+  vidRm:function(){var e=S.active.entries[S.active.idx];if(S.links)delete S.links[vidKey(e.name)];V.vidEdit=false;save();render()},
   noteEdit:function(){V.noteEdit=true;render();var el=$('note-in');if(el)el.focus()},
   addPlate:function(d){var x=draft(),e=S.active.entries[S.active.idx],p=+d.p;x.plates.push(p);x.plates.sort(function(a,b){return b-a});x.w=+(barOf(e)+2*sumP(x.plates)).toFixed(2);V.newPlate=x.plates.lastIndexOf(p);buzz(8);save();render()},
   rmPlate:function(d){var x=draft(),e=S.active.entries[S.active.idx];x.plates.splice(+d.i,1);x.w=+(barOf(e)+2*sumP(x.plates)).toFixed(2);buzz(6);save();render()},
@@ -1157,6 +1181,7 @@ var FORM={
     if(hit){var o=optOf(hit);a.entries.push({slotId:hit.id,name:hit.name,kind:hit.kind,target:hit.sets,optionId:o.id,optionName:o.name,sets:[]})}
     else a.entries.push({slotId:null,name:v,kind:'lift',target:3,optionId:uid(),optionName:'',sets:[]});save();render()},
   addOpt:function(v){var sl=slotFor(S.active.entries[S.active.idx]);if(!sl)return;var o=null;sl.options.forEach(function(x){if(x.name.toLowerCase()===v.toLowerCase())o=x});if(!o){o={id:uid(),name:v};sl.options.push(o)}useOption(o)},
+  vidSave:function(v){if(!okUrl(v)){toast('That doesn\'t look like a link. Copy it from the Share button in YouTube.');return}var e=S.active.entries[S.active.idx];S.links=S.links||{};S.links[vidKey(e.name)]=v.slice(0,300);V.vidEdit=false;save();render();toast(ytId(v)?'Video saved. It plays right here next time.':'Link saved.')},
   note:function(v){var e=S.active.entries[S.active.idx],o=optRec(e);if(o)o.note=v.slice(0,60);V.noteEdit=false;save();render()},
   csNew:function(v){if((V.cs||[]).indexOf(v)<0)V.cs=(V.cs||[]).concat([v.slice(0,24)]);render();var f=$('cs-new');if(f)f.focus()},
   addSession:function(v){S.programs.forEach(function(p){if(p.id===V.id)p.sessions.push({id:uid(),name:v,extra:false,slots:[]})});save();render()},
@@ -1167,9 +1192,9 @@ $('toasts').addEventListener('click',function(ev){var t=ev.target.closest('[data
 app.addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(!t||t.disabled)return;var a=t.dataset.a;if(t.getAttribute('aria-disabled')==='true')return;if(V.arm&&['discard','delWorkout','delProgram','delSession','delSlot','wipe','rmSet','finishEarly'].indexOf(a)<0)V.arm=null;if(ACT[a])ACT[a](t.dataset,t)});
 app.addEventListener('change',function(ev){var t=ev.target.closest('[data-c]');if(t&&CHG[t.dataset.c])CHG[t.dataset.c](t.value,t.dataset,t)});
 app.addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target.closest('[data-f]');if(!f)return;var inp=f.querySelector('input'),v=(inp.value||'').trim();if(f.dataset.f==='note'){FORM.note(v);return}if(v&&FORM[f.dataset.f])FORM[f.dataset.f](v)});
-app.addEventListener('input',function(ev){var t=ev.target;if(t.matches('.big'))t.style.cssText=bigStyle(t.value||'0');if(t.id==='lib-q'&&V.lib){V.lib.q=t.value;filterLib()}if(t.id==='mk-name'&&V.lib&&V.lib.make){V.lib.make.name=t.value;var M=V.lib.make,b=$('mk-save');if(b)b.disabled=!(M.name.trim()&&Object.keys(M.eq).length)}if(t.id==='ex-q'){V.exq=t.value;var q=t.value.toLowerCase();document.querySelectorAll('#ex-list .librow').forEach(function(r){r.hidden=q&&r.dataset.q.indexOf(q)<0})}});
+app.addEventListener('input',function(ev){var t=ev.target;if(t.matches('.big'))t.style.cssText=bigStyle(t.value||'0');if(t.id==='lib-q'&&V.lib){V.lib.q=t.value;filterLib()}if(t.id==='mk-url'&&V.lib&&V.lib.make)V.lib.make.url=t.value;if(t.id==='mk-name'&&V.lib&&V.lib.make){V.lib.make.name=t.value;var M=V.lib.make,b=$('mk-save');if(b)b.disabled=!(M.name.trim()&&Object.keys(M.eq).length)}if(t.id==='ex-q'){V.exq=t.value;var q=t.value.toLowerCase();document.querySelectorAll('#ex-list .librow').forEach(function(r){r.hidden=q&&r.dataset.q.indexOf(q)<0})}});
 app.addEventListener('submit',function(ev){if(ev.target.id==='lib-form')ev.preventDefault()},true);
-app.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[role=button][data-a]')){ev.preventDefault();ev.target.click();return}if(ev.key==='Enter'&&ev.target.matches('.big')){ev.target.blur()}if(ev.key==='Enter'&&ev.target.id==='lib-q'){ev.preventDefault();var nb=$('lib-new');if(nb&&!nb.hidden&&(V.lib.q||'').trim())ACT.libNew();else ev.target.blur()}if(ev.key==='Escape'&&(V.lib||V.exSheet||V.sheet)){V.lib=null;V.exSheet=false;V.sheet=false;render()}});
+app.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[role=button][data-a]')){ev.preventDefault();ev.target.click();return}if(ev.key==='Enter'&&ev.target.matches('.big')){ev.target.blur()}if(ev.key==='Enter'&&ev.target.id==='lib-q'){ev.preventDefault();var nb=$('lib-new');if(nb&&!nb.hidden&&(V.lib.q||'').trim())ACT.libNew();else ev.target.blur()}if(ev.key==='Escape'&&(V.lib||V.exSheet||V.sheet||V.vid)){V.lib=null;V.exSheet=false;V.sheet=false;V.vid=false;render()}});
 render(true);
 })();
 </script>
