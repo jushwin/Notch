@@ -339,11 +339,13 @@ button.row:active{background:var(--surface)}
 .exlist{display:flex;flex-direction:column;gap:8px}
 .exrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:76px;padding:12px 14px;border-radius:4px;background:var(--surface);border:1px solid transparent;transition:background .15s,border-color .15s,transform .12s;animation:rowIn .3s ease-out both;animation-delay:calc(var(--i,0)*35ms)}
 .exrow:hover{background:var(--raised)}
-.exrow.edit{gap:6px;padding-right:6px;cursor:default}.exrow.edit:hover{background:var(--surface)}.exrow.edit:active{transform:none}.exrow.edit .ix{margin-right:8px}
-.exrow.warnrow{border-color:var(--accent)}
-.mv{width:40px;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg);background:var(--raised)}.mv:disabled{opacity:.3}
-.mv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mv.rm{color:var(--soft)}.mv.rm.on{width:auto;padding:0 12px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px}.exrow:active{transform:scale(.985)}
+.arow .erow-body{padding:10px 0}.arow .upnext{font-size:11px!important;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)!important}
+.arow .st{font-family:var(--disp);font-size:20px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none;display:flex;align-items:center}
+.arow .st svg{width:20px;height:20px}
+.arow.next .erow-body .nm b{color:var(--fg)}.arow.next .st{color:var(--fg)}
+.arow.next::before{content:'';position:absolute;left:-12px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--accent)}
+.arow.done .nm b{color:var(--soft)}
+.arow.warnrow{background:var(--surface)}.arow .rmbtn.on{color:var(--accent)}.arow .erow-body .nm span.acc{color:var(--accent)}
 .exrow .ix{width:28px;height:28px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:18px;font-weight:700;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .exrow .ix svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .exrow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.exrow .nm b{font-size:17px;font-weight:600}.exrow .nm>span{font-size:13px;color:var(--quiet)}
@@ -444,6 +446,16 @@ var VID={'chest press':['xUm0BiZCWlQ','ScottHermanFitness'],'chest fly':['H4mVGH
  'biceps curl':['sAq_ocpRh_I','ScottHermanFitness'],'hammer curl':['zC3nLlEvin4','ScottHermanFitness'],'preacher curl':['DoCWeUBA0Gs','Howcast'],'triceps pushdown':['2-LAMcpzODU','ScottHermanFitness'],'overhead triceps extension':['-Vyt2QdsR7E','ScottHermanFitness'],'skull crusher':['d_KZxkY_0cM','ScottHermanFitness'],
  'crunch':['NGRKFMKhF8s','ScottHermanFitness'],'leg raise':['hdng3Nm1x_E','ScottHermanFitness'],'russian twist':['wkD8rjkodUI','Howcast'],'ab wheel':['rqiTPdK1c_I','Mind Pump TV'],
  'treadmill':['8i3Vrd95o2k','Naomi Kong'],'cross trainer':['5-6lVfTjKNk','JTX Fitness'],'stationary bike':['NwwDBARCGgo','PureGym'],'stair climber':['ST-5lD69XqU','Planet Fitness'],'rowing machine':['6_eLpWiNijE','PureGym']};
+/* Videos for a specific equipment or grip: 'exercise|equipment|variant', blank = any. Checked 2026-11-29. */
+var VIDX={'chest press|machine|incline':['ig0NyNlSce4','ScottHermanFitness'],'chest press|machine|decline':['sZQwv0HzinU','Korin Sutton'],'chest press|dumbbell|':['VmB1G1K7v94','ScottHermanFitness'],'chest press|dumbbell|incline':['8iPEnn-ltC8','ScottHermanFitness'],'chest press|dumbbell|decline':['Pf1nDoqx_1A','Bodybuilding.com'],'chest press|barbell|':['rT7DgCr-3pg','ScottHermanFitness'],'chest press|barbell|incline':['DbFgADa2PL8','ScottHermanFitness'],'chest press|barbell|decline':['LfyQBUKR8SE','ScottHermanFitness'],'chest press|smith|':['z_r6hDOYtO0','ScottHermanFitness'],'chest press|smith|incline':['b8DqTO6ak0k','ScottHermanFitness'],'chest press|smith|decline':['xs6Eux3zaE0','Johnny Jazz'],
+ 'chest fly|cable|':['Iwe6AmxVf7o','ScottHermanFitness'],'chest fly|cable|incline':['eQ_NBB6OBH4','ScottHermanFitness'],'chest fly|dumbbell|':['eozdVDA78K0','ScottHermanFitness'],'chest fly|dumbbell|incline':['ajdFwa-qM98','Howcast'],'dips|assisted machine|':['qf2K1sGixzo','All Strong Fitness'],
+ 'lat pulldown||wide grip':['lueEJGjTuPQ','Bodybuilding.com'],'lat pulldown||close grip':['8hzVLzu-RJk','nutritioneering'],'lat pulldown||underhand':['apzFTbsm7HU','ScottHermanFitness'],'seated row|cable|wide grip':['YKAeU55CkVk','ScottHermanFitness'],'seated row|machine|':['TeFo51Q_Nsc','PureGym'],'bent-over row|dumbbell|':['6TSP1TRMUzs','ScottHermanFitness'],
+ 'pull-up|assisted machine|':['wFj808u2HWU','PureGym'],'pull-up|bodyweight|underhand':['mRy9m2Q9_1I','KILO Strength Society Education'],'pull-up|bodyweight|close grip':['j--ftfgTL5I','Free Fitness Videos'],'back extension|machine|':['WJm88qItjeE','Colossus Fitness'],'deadlift|barbell|sumo':['JbY72Him34Q','PureGym'],'deadlift|dumbbell|':['lJ3QwaXNJfw','ScottHermanFitness'],'deadlift|dumbbell|sumo':['De9OUZz5W_I','J2FIT Strength & Conditioning'],
+ 'shoulder press|dumbbell|':['qEwKCR5JCog','ScottHermanFitness'],'shoulder press|barbell|':['oBGeXxnigsQ','ScottHermanFitness'],'shoulder press|smith|':['evtRb6cPF-Q','Prep Coach UK'],'lateral raise|cable|':['qitQHqNZbeM','Colossus Fitness'],'lateral raise|machine|':['pyjvL1DlAfg','Colossus Fitness'],'rear delt fly|dumbbell|':['ttvfGg9d76c','ScottHermanFitness'],'rear delt fly|cable|':['lq9K3lnHWKk','Colossus Fitness'],'front raise|cable|':['vtH93qBItdk','PureGym'],'shrug|barbell|':['NAqCVe2mwzM','Howcast'],'shrug|smith|':['LI3b05LUdpA','Colossus Fitness'],
+ 'squat|smith|':['AHnX-aimA4E','ScottHermanFitness'],'squat|machine|':['0tn5K9NlCfo','Bodybuilding.com'],'romanian deadlift|dumbbell|':['FQKfr1YDhEk','ScottHermanFitness'],'romanian deadlift|smith|':['NBR6tozmx2I','Avid Fitness'],'lunge|dumbbell|walking':['_DLIS8SySzs','Colossus Fitness'],'lunge|bodyweight|walking':['Pbmj6xPo-Hw','Buff Dudes Workouts'],'lunge|bodyweight|static':['xoZMv_YJtkA','Dr. Chris Pieton'],'lunge|dumbbell|static':['BvnVtpQkrHE','Dr. Chris Pieton'],'lunge|smith|':['-cOY6jnccbs','Johnny Jazz'],
+ 'hip thrust|machine|':['8xJ0Vxjv0sw','One Minute Tutorial'],'hip thrust|smith|':['s3N-i46gR8o','Courtneyofitness'],'calf raise|machine|seated':['6O5hh1rBtx8','Colossus Fitness'],'calf raise|smith|':['avO_qtvHJAg','MyTraining App'],
+ 'biceps curl|cable|':['2MUEL4nL6hA','Colossus Fitness'],'biceps curl|machine|':['M_uPvGrMx_o','ScottHermanFitness'],'biceps curl|barbell|':['kwG2ipFRgfo','Howcast'],'hammer curl|cable|':['1Quc_tOv97I','ScottHermanFitness'],'preacher curl|machine|':['Ja6ZlIDONac','Renaissance Periodization'],'preacher curl|dumbbell|':['9WDQqgiwQEY','One Minute Tutorial'],'preacher curl|barbell|':['Gydpcouclx8',"Men's Health"],
+ 'triceps pushdown||rope':['vB5OHsJ3EME','ScottHermanFitness'],'overhead triceps extension|cable|':['GzmlxvSFE7A','Colossus Fitness'],'skull crusher|dumbbell|':['ir5PsbniVSc','ScottHermanFitness'],'crunch|cable|':['2fbujeH3F0E','ScottHermanFitness'],'crunch|machine|':['_O1xunCfYEM','ScottHermanFitness'],'leg raise||lying':['Wp4BlxcFTkE','LivestrongWoman'],'russian twist|dumbbell|':['TfTUk2AjV7g','Critical Bench Compound']};
 var GROUPS=['All','Chest','Back','Shoulders','Legs','Arms','Core','Cardio','Mine'];
 function EQN(nm){return{'Machine':'machine','Assisted machine':'machine','Dumbbell':'dumbbell','Barbell':'barbell','Smith':'smith','Cable':'cable','Bodyweight':'body'}[nm]||inferEq(nm)}
 function catFind(name){var k=String(name).toLowerCase(),r=null;CAT.forEach(function(c){if(c[1].toLowerCase()===k)r=c});return r}
@@ -590,6 +602,8 @@ var I={
   checkS:'<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>',
   gearS:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2" fill="#0B0B0C"/><circle cx="13" cy="14" r="2" fill="#0B0B0C"/></svg>',
   x:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  dots:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
   play:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.4-2.8z" style="fill:currentColor"/></svg>',
   pin:'<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7h22" stroke="#0B0B0C" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="27" cy="7" r="6" fill="#0B0B0C"/></svg>'
 };
@@ -724,20 +738,24 @@ function firstTodo(a){if(a.entries[a.idx]&&a.entries[a.idx].sets.length<a.entrie
 VIEW.active=function(){var a=S.active;if(!a)return VIEW.today();var nx=firstTodo(a),left=a.entries.filter(function(e){return e.sets.length<e.target}).length;
   var h=top('home',a.ramp?'Easing back · '+pct(a.ramp.pct):'In progress')+longHtml();
   h+='<h1 class="disp mt12" style="font-size:'+Math.min(84,dispSize(a.sessionName))+'px">'+esc(a.sessionName)+'</h1><p class="soft mt8">'+(a.entries.length?(left?left+' exercise'+(left===1?'':'s')+' left · Tap any exercise to start':'All exercises done. Nice work.'):'Add your first exercise below.')+'</p>';
-  if(a.entries.length)h+='<div class="inline mt16" style="justify-content:space-between"><span class="lbl">'+(V.edit?'Edit today\'s list':'Today\'s exercises')+'</span><button class="txt sm" data-a="exEdit" style="padding:0">'+(V.edit?'Done':'Edit')+'</button></div>';
-  if(V.edit){h+='<p class="quiet sm mt8">Move exercises up or down, or remove what you\'re skipping. This only changes today, not your program.</p><div class="exlist mt12">'+a.entries.map(function(e,i){var ar=armed('rx'+i),n=e.sets.length;
-      return'<div class="exrow edit'+(ar?' warnrow':'')+'"><span class="ix">'+(i+1)+'</span><span class="nm"><b>'+esc(e.name)+'</b><span>'+(ar?'<span class="acc">Remove it? Its '+n+' logged set'+(n===1?'':'s')+' will be deleted.</span>':esc(e.optionName||'')+(n?' · '+n+' set'+(n===1?'':'s')+' logged':''))+'</span></span>'+
-        '<button class="mv" data-a="exMove" data-i="'+i+'" data-d="-1" aria-label="Move '+esc(e.name)+' up"'+(i?'':' disabled')+'>'+I.down.replace('<svg','<svg style="transform:rotate(180deg)"')+'</button><button class="mv" data-a="exMove" data-i="'+i+'" data-d="1" aria-label="Move '+esc(e.name)+' down"'+(i<a.entries.length-1?'':' disabled')+'>'+I.down+'</button>'+
-        '<button class="mv rm'+(ar?' on':'')+'" data-a="exRemove" data-i="'+i+'" aria-label="'+(ar?'Tap again to remove ':'Remove ')+esc(e.name)+'">'+(ar?'Remove':I.x)+'</button></div>'}).join('')+'</div>';
-    return{body:h,foot:'<div class="foot"><button class="main" data-a="exEdit">Done'+I.check+'</button></div>'}}
-  h+='<div class="exlist mt12">'+a.entries.map(function(e,i){var done=e.sets.length>=e.target,isNx=i===nx,pips='';for(var k=0;k<Math.max(e.target,e.sets.length);k++)pips+='<i class="'+(k<e.sets.length?'on':'')+'"></i>';
-    return'<button class="exrow'+(done?' done':'')+(isNx?' next':'')+'" style="--i:'+i+'" data-a="openLog" data-i="'+i+'" aria-label="'+esc(e.name)+', '+e.sets.length+' of '+e.target+' sets'+(isNx?', up next':'')+'">'+
-      '<span class="ix">'+(done?I.checkS:i+1)+'</span><span class="nm">'+(isNx?'<span class="upnext">Up next</span>':'')+'<b>'+esc(e.name)+'</b><span>'+esc(e.optionName||'')+'</span><span class="pips" aria-hidden="true">'+pips+'</span></span><span class="cnt">'+e.sets.length+'/'+e.target+'</span>'+I.chev+'</button>'}).join('')+'</div>';
+  if(a.entries.length)h+='<p class="quiet sm mt4">Drag to reorder. Tap the minus to remove.</p><div class="mt16" id="ex-active" style="border-top:1px solid var(--hair)">'+a.entries.map(function(e,i){var done=e.sets.length>=e.target,isNx=i===nx,n=e.sets.length,ar=armed('rx'+i);
+    return'<div class="erow arow'+(done?' done':'')+(isNx?' next':'')+(ar?' warnrow':'')+'"><div class="erow-main"><button class="handle" data-i="'+i+'" aria-label="Move '+esc(e.name)+'. Drag, or use the arrow keys">'+I.dots+'</button>'+
+      '<button class="erow-body" data-a="openLog" data-i="'+i+'" aria-label="'+esc(e.name)+', '+n+' of '+e.target+' sets'+(isNx?', up next':'')+'"><span class="nm">'+(isNx?'<span class="upnext">Up next</span>':'')+'<b>'+esc(e.name)+'</b><span>'+(ar?'<span class="acc">Tap the minus again to remove. '+(n===1?'Its 1 logged set':'Its '+n+' logged sets')+' will be deleted.</span>':esc(e.optionName||''))+'</span></span><span class="st">'+(done?'<span class="acc" aria-hidden="true">'+I.checkS+'</span>':n+'/'+e.target)+'</span></button>'+
+      '<button class="rmbtn'+(ar?' on':'')+'" data-a="exRemove" data-i="'+i+'" aria-label="'+(ar?'Tap again to remove ':'Remove ')+esc(e.name)+'">'+I.minus+'</button></div></div>'}).join('')+'</div>';
   h+='<button class="addbtn mt16" data-a="libOpen" data-for="workout">+ Add exercises for today</button>';
   var f='<div class="foot">';
   if(nx!=null)f+='<button class="main" data-a="openLog" data-i="'+nx+'" style="gap:12px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(a.entries[nx].sets.length?'Continue ':'Start ')+esc(a.entries[nx].name)+'</span>'+I.arrow+'</button><div class="inline" style="justify-content:space-between"><button class="txt'+(armed('fin')?' warn':'')+'" data-a="finishEarly">'+(armed('fin')?'Tap again to finish with '+left+' left':'Finish workout')+'</button><button class="txt'+(armed('discard')?' warn':'')+'" data-a="discard">'+(armed('discard')?'Tap again to discard':'Discard')+'</button></div>';
   else f+='<button class="main" data-a="finish">Finish workout'+I.check+'</button><button class="txt'+(armed('discard')?' warn':'')+'" data-a="discard">'+(armed('discard')?'Tap again to discard this workout':'Discard workout')+'</button>';
-  return{sheet:V.lib?libSheet():'',body:h,foot:f+'</div>'}};
+  return{sheet:V.lib?libSheet():'',body:h,foot:f+'</div>',after:bindDragActive}};
+function bindDragActive(){var list=$('ex-active'),a=S.active;if(!list||!a)return;bindRows(list,function(from,to){if(from===to)return;var cur=a.entries[a.idx],e=a.entries.splice(from,1)[0];a.entries.splice(to,0,e);a.idx=Math.max(0,a.entries.indexOf(cur));a.draft=null;V.arm=null;save()})}
+function bindRows(list,move){list.querySelectorAll('.handle').forEach(function(hd){var idx=function(){return[].indexOf.call(list.children,hd.closest('.erow'))};
+  hd.addEventListener('keydown',function(ev){var d={ArrowUp:-1,ArrowDown:1}[ev.key];if(!d)return;ev.preventDefault();var i=idx(),j=Math.max(0,Math.min(list.children.length-1,i+d));move(i,j);render();var nh=list.ownerDocument.querySelectorAll('#'+list.id+' .handle')[j];if(nh)nh.focus()});
+  hd.addEventListener('pointerdown',function(ev){ev.preventDefault();var row=hd.closest('.erow'),rows=[].slice.call(list.children),from=rows.indexOf(row),y0=ev.clientY,ph=row.offsetHeight,to=from;
+    try{hd.setPointerCapture(ev.pointerId)}catch(e){}row.classList.add('drag');buzz(8);
+    function mv(e){var dy=e.clientY-y0;row.style.transform='translateY('+dy+'px)';var nt=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/ph)));if(nt!==to){to=nt;buzz(4)}
+      rows.forEach(function(r,i){if(r===row)return;var sh=from<to&&i>from&&i<=to?-ph:from>to&&i<from&&i>=to?ph:0;r.style.transform=sh?'translateY('+sh+'px)':''})}
+    function up(){hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);move(from,to);render()}
+    hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)})})}
 
 function restHtml(){return'<div class="rest" id="rest" hidden><div><span id="rest-t">Rest</span><span id="rest-l"></span></div><div class="bar"><i id="rest-b"></i></div></div>'}
 function longHtml(){return'<div class="alert mt12" id="long" hidden role="status"><b>You\'ve been training for <span id="long-t"></span> minutes</b><p>Form slips when you\'re tired. Wrap up with your last exercise or two.</p><button class="txt sm" data-a="longOk" style="align-self:flex-start">Got it</button></div>'}
@@ -823,8 +841,9 @@ function ytId(u){var m=String(u).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.co
 function ytSearch(n){return'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' exercise proper form')}
 function ytFrame(id,nm){return'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&modestbranding=1" title="'+esc(nm)+' how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'}
 function vidBack(){return'<button class="main mt8" data-a="vidClose">Back to workout'+I.arrow+'</button><div style="height:calc(8px + env(safe-area-inset-bottom,0px))"></div></section></div>'}
-function vidSheet(e){var cv=VID[vidKey(e.name)],u=vidUrl(e.name),id=ytId(u),ed=V.vidEdit||!u;
-  var h='<div class="sheetwrap"><button class="dim" data-a="vidClose" aria-label="Close"></button><section class="sheet" aria-label="How-to video"><div class="grab" aria-hidden="true"></div><div class="top"><h2 class="disp" style="font-size:30px;line-height:1">'+esc(e.name)+'</h2><button class="icon" style="background:var(--raised)" data-a="vidClose" aria-label="Close">'+I.x+'</button></div>';
+function vidPick(e){var n=vidKey(e.name),o=optRec(e),q=(o&&o.name||'').toLowerCase(),v=(e.variant||'').toLowerCase();return VIDX[n+'|'+q+'|'+v]||VIDX[n+'|'+q+'|']||VIDX[n+'||'+v]||VID[n]}
+function vidSheet(e){var cv=vidPick(e),u=vidUrl(e.name),id=ytId(u),ed=V.vidEdit||!u;
+  var h='<div class="sheetwrap"><button class="dim" data-a="vidClose" aria-label="Close"></button><section class="sheet" aria-label="How-to video"><div class="grab" aria-hidden="true"></div><div class="top"><div><h2 class="disp" style="font-size:30px;line-height:1">'+esc(e.name)+'</h2>'+(e.optionName?'<span class="quiet sm">'+esc(e.optionName)+'</span>':'')+'</div><button class="icon" style="background:var(--raised)" data-a="vidClose" aria-label="Close">'+I.x+'</button></div>';
   if(cv&&catFind(e.name))return h+ytFrame(cv[0],e.name)+'<p class="quiet sm">Video by '+esc(cv[1])+' on YouTube. Needs an internet connection.</p>'+vidBack();
   if(u&&id)h+=ytFrame(id,e.name)+'<p class="quiet sm">Needs an internet connection. If it won\'t play here, <a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener">open it in YouTube</a>.</p>';
   else if(u)h+='<a class="main" href="'+esc(u)+'" target="_blank" rel="noopener">Open your video'+I.arrow+'</a><p class="quiet sm">Only YouTube videos and Shorts can play inside Notch.</p>';
@@ -1109,9 +1128,7 @@ var ACT={
   rampOff:function(){V.ramp=false;render()},
   quick:function(){if(S.active)return;startWorkout({id:null,name:'Quick workout',slots:[]},true);go('active')},
   start:function(d){var s=findSession(d.id);if(!s||S.active)return;startWorkout(s,!!V.ramp);go('log')},
-  exEdit:function(){V.edit=!V.edit;V.arm=null;render()},
-  exMove:function(d){var a=S.active,i=+d.i,j=i+(+d.d);if(!a||j<0||j>=a.entries.length)return;var cur=a.entries[a.idx],t=a.entries[i];a.entries[i]=a.entries[j];a.entries[j]=t;a.idx=Math.max(0,a.entries.indexOf(cur));a.draft=null;V.arm=null;save();buzz(5);render()},
-  exRemove:function(d){var a=S.active,i=+d.i,e=a&&a.entries[i];if(!e)return;var go2=function(){var cur=a.entries[a.idx];a.entries.splice(i,1);var k=a.entries.indexOf(cur);a.idx=k<0?0:k;a.draft=null;V.arm=null;if(!a.entries.length)V.edit=false;save();buzz(10);render();toast('<b>'+esc(e.name)+'</b> removed from today')};
+  exRemove:function(d){var a=S.active,i=+d.i,e=a&&a.entries[i];if(!e)return;var go2=function(){var cur=a.entries[a.idx];a.entries.splice(i,1);var k=a.entries.indexOf(cur);a.idx=k<0?0:k;a.draft=null;V.arm=null;save();buzz(10);render();toast('<b>'+esc(e.name)+'</b> removed from today')};
     if(e.sets.length)twoTap('rx'+i,go2);else go2()},
   openLog:function(d){S.active.idx=+d.i;S.active.draft=null;save();go('log')},
   reps:function(d){var x=draft();x.r=Math.max(1,x.r+ +d.d);save();render()},
