@@ -282,6 +282,9 @@ button.row:active{background:var(--surface)}
 .addbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 .term{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1.5px;padding:0;min-height:0;display:inline}
 .gi{width:36px;height:36px;border-radius:8px;background:var(--raised);display:flex;align-items:center;justify-content:center;flex:none;color:var(--soft)}
+.gi.im{width:56px;height:56px;background:none;margin:-6px -4px}.gi.im img{width:100%;height:100%;object-fit:contain}
+.simg{margin:16px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px}.simg img{width:100%;max-width:340px;height:auto;max-height:210px;object-fit:contain}.simg figcaption{font-size:14px;text-align:center}
+.limg{width:108px;height:108px;object-fit:contain;flex:none;margin:-8px -4px -8px -10px}
 .gi svg{width:26px;height:26px;fill:#55555C}.gi.xi{width:44px;height:44px;border-radius:10px}.gi.xi svg{width:40px;height:40px}
 .xi .f,.xi .b,.xi .g,.xi .a{fill:none;stroke-linecap:round;stroke-linejoin:round}.xi .f{stroke:var(--fg)}.xi .b{stroke:#8E8E96}.xi .g{stroke:#6A6A72}.xi .a{stroke:var(--accent)}.xi .fd{fill:var(--fg)}.xi .ad{fill:var(--accent)}.xi .gd{fill:#6A6A72}.xi .hd{fill:var(--raised)}
 .mrow{display:flex;align-items:center;gap:12px}.mmap{display:flex;gap:2px;background:var(--plate);border-radius:10px;padding:6px 8px}.mmap svg{width:40px;height:80px}.mmap svg,.mfig svg{fill:#4A4A50}.mmap .hl,.mfig .hl{fill:var(--accent)}.mmap .dk,.mfig .dk{fill:#34343A}
@@ -473,6 +476,13 @@ function exMus(n){var c=catFind(n),g=exGroup(n);return((c&&EXM[c[1]])||GMUS[g]||
 function musFig(side,hl){return'<svg viewBox="0 0 100 200">'+MUS[side].map(function(m){var c=hl.indexOf(m[0])>=0?'hl':(m[0]==='head'||m[0]==='neck'||m[0]==='knees'?'dk':'');return m[1].map(function(pt){return'<polygon'+(c?' class="'+c+'"':'')+' points="'+pt+'"/>'}).join('')}).join('')+'</svg>'}
 function musSide(hl){var n={a:0,p:0};['a','p'].forEach(function(sd){MUS[sd].forEach(function(m){if(hl.indexOf(m[0])>=0)n[sd]++})});return n.p>n.a?'p':'a'}
 function sessMus(s){var L=s.slots.length?s.slots.map(function(x){return x.name}):sugFor(s.name).list,o=[];L.forEach(function(n){exMus(n).forEach(function(m){if(o.indexOf(m)<0)o.push(m)})});return o}
+/* Session images (img/s/<key>.webp): front and back figure with the session's muscles lit. Picked from the name, else from its exercises. */
+var SIMG=[[/push/i,'push'],[/pull/i,'pull'],[/upper/i,'upper'],[/lower/i,'lower'],[/full/i,'full'],[/leg|quad|hamstring|calf|calves/i,'legs'],[/glute|booty|hip/i,'glutes'],[/chest|pec/i,'chest'],[/back|lat/i,'back'],[/shoulder|delt/i,'shoulders'],[/arm|bicep|tricep/i,'arms'],[/core|abs|ab\b/i,'abs']];
+function sessImg(s){var k=null;SIMG.some(function(r){if(r[0].test(s.name)){k=r[1];return true}});
+  if(!k){var gs=sessGroups(s),G={Chest:'chest',Back:'back',Shoulders:'shoulders',Arms:'arms',Core:'abs',Legs:'legs'};
+    if(gs.length===1)k=G[gs[0]];else if(gs.length>1){var up=gs.every(function(g){return g!=='Legs'}),lo=gs.every(function(g){return g==='Legs'||g==='Core'});
+      k=up?(gs.join()==='Chest,Shoulders,Arms'?'push':gs.join()==='Back,Arms'?'pull':'upper'):lo?'lower':'full'}}
+  return k?'img/s/'+k+'.webp':null}
 function muscleMap(hl){return'<div class="mmap" aria-hidden="true">'+musFig('a',hl)+musFig('p',hl)+'</div>'}
 var XI=(function(){
 function L(a,b,w,c){return'<path class="'+(c||'f')+'" d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke-width="'+w+'"/>'}
@@ -617,7 +627,15 @@ XD['Rowing machine']=function(){return G.line([4,40],[44,40],3)+G.post(8,40)+G.p
 })();
 
 function exGroup(name){var c=catFind(name);if(c)return c[0];var cu=customFind(name);return cu&&cu.g||'Mine'}
-function gIcon(name,q,v){var c=catFind(name),g=exGroup(name),fn=c&&XD[c[1]];
+/* 3D exercise images (img/ex/<slug>.webp): one per exercise, equipment and grip. Missing combos fall back to the closest image. */
+var IMGS=' '+'ab-wheel-bodyweight back-extension-bodyweight back-extension-machine bent-over-row-barbell bent-over-row-dumbbell biceps-curl-barbell biceps-curl-cable biceps-curl-dumbbell biceps-curl-machine calf-raise-machine-seated calf-raise-machine-standing calf-raise-smith-seated calf-raise-smith-standing chest-fly-cable-flat chest-fly-cable-incline chest-fly-dumbbell-flat chest-fly-dumbbell-incline chest-fly-machine-flat chest-press-barbell-decline chest-press-barbell-flat chest-press-barbell-incline chest-press-dumbbell-decline chest-press-dumbbell-flat chest-press-dumbbell-incline chest-press-machine-flat chest-press-smith-decline chest-press-smith-flat chest-press-smith-incline cross-trainer crunch-bodyweight crunch-cable crunch-machine deadlift-barbell-conventional deadlift-barbell-sumo deadlift-dumbbell-conventional deadlift-dumbbell-sumo dips-assisted-machine dips-bodyweight face-pull-cable front-raise-cable front-raise-dumbbell hammer-curl-cable hammer-curl-dumbbell hip-abduction-machine hip-adduction-machine hip-thrust-barbell hip-thrust-machine hip-thrust-smith iso-lateral-row-machine lat-pulldown-cable-close-grip lat-pulldown-cable-wide-grip lat-pulldown-machine-wide-grip lateral-raise-cable lateral-raise-dumbbell lateral-raise-machine leg-extension-machine leg-press-machine leg-raise-bodyweight-hanging leg-raise-bodyweight-lying lunge-bodyweight lunge-dumbbell lunge-smith lying-leg-curl-machine overhead-triceps-extension-cable overhead-triceps-extension-dumbbell preacher-curl-barbell preacher-curl-dumbbell preacher-curl-machine pull-up-assisted-machine-wide-grip pull-up-bodyweight-close-grip pull-up-bodyweight-wide-grip push-up-bodyweight rear-delt-fly-cable rear-delt-fly-dumbbell rear-delt-fly-machine romanian-deadlift-barbell romanian-deadlift-dumbbell romanian-deadlift-smith rowing-machine russian-twist-bodyweight russian-twist-dumbbell seated-leg-curl-machine seated-row-cable seated-row-machine shoulder-press-barbell shoulder-press-dumbbell shoulder-press-machine shoulder-press-smith shrug-barbell shrug-dumbbell shrug-smith skull-crusher-barbell skull-crusher-dumbbell squat-barbell squat-machine squat-smith stair-climber stationary-bike treadmill triceps-pushdown-cable-bar triceps-pushdown-cable-rope'+' ';
+function slugOf(){return[].slice.call(arguments).join(' ').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function hasImg(k){return k&&IMGS.indexOf(' '+k+' ')>=0}
+function imgPre(k){var i=IMGS.indexOf(' '+k+'-');return i<0?null:IMGS.slice(i+1,IMGS.indexOf(' ',i+1))}
+function exImg(name,q,v){var c=catFind(name);if(!c)return null;if(c[3].indexOf(q)<0)q=c[3][0]||'';if(c[2].indexOf(v)<0)v=c[2][0]||'';
+  var n=c[1],k=[slugOf(n,q,v),slugOf(n,q)].filter(hasImg)[0]||imgPre(slugOf(n,q))||(hasImg(slugOf(n))?slugOf(n):imgPre(slugOf(n)));return k?'img/ex/'+k+'.webp':null}
+function gIcon(name,q,v){var c=catFind(name),g=exGroup(name),fn=c&&XD[c[1]],im=exImg(name,q,v);
+ if(im)return'<span class="gi im" title="'+esc(name)+'" aria-hidden="true"><img src="'+im+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true"></span>';
  if(fn){if(c[3].indexOf(q)<0)q=c[3][0]||'';if(c[2].indexOf(v)<0)v=c[2][0]||'';return'<span class="gi xi" title="'+esc(name)+'" aria-hidden="true"><svg viewBox="0 0 48 48">'+fn(q,v)+'</svg></span>'}
  return'<span class="gi" title="Your exercise" aria-hidden="true"><svg viewBox="0 0 24 24">'+(GI[g]||GI.Mine)+'</svg></span>'}
 /* Suggestions for an empty session, from its name. */
@@ -900,7 +918,7 @@ function others(p,nx){var o=p.sessions.filter(function(s){return s.id!==nx.id});
 VIEW.session=function(){var s=findSession(V.id);if(!s)return VIEW.today();var ramp=V.ramp?currentRamp():null,ld=lastDone(s.id);
   var h=top('home',prog().name,'<button class="icon" data-a="editSession" data-id="'+s.id+'" aria-label="Edit exercises">'+I.edit+'</button>');
   h+='<h1 class="disp mt12" style="font-size:'+Math.min(84,dispSize(s.name))+'px">'+esc(s.name)+'</h1><p class="soft mt8">'+s.slots.length+' exercise'+(s.slots.length===1?'':'s')+' · '+(ld?'last done '+ago(ld).toLowerCase():'not done yet')+'</p>';
-  var gs=sessGroups(s);if(gs.length)h+='<div class="mrow mt16">'+muscleMap(sessMus(s))+'<span class="soft">Works '+gs.join(', ').replace(/, ([^,]*)$/,' and $1').toLowerCase()+'</span></div>';
+  var gs=sessGroups(s),si=sessImg(s);if(gs.length||si){var wk=gs.length?'Works '+gs.join(', ').replace(/, ([^,]*)$/,' and $1').toLowerCase():'';h+=si?'<figure class="simg mt16"><img src="'+si+'" alt="" decoding="async">'+(wk?'<figcaption class="soft">'+wk+'</figcaption>':'')+'</figure>':'<div class="mrow mt16">'+muscleMap(sessMus(s))+'<span class="soft">'+wk+'</span></div>'}
   if(!V.ramp)h+=soonAlert(s);
   if(!s.slots.length){var sg=sugFor(s.name);h+='<div class="empty mt24"><b>Add your first exercises</b><p class="soft">Exercises you add here are saved to '+esc(s.name)+' and come back every time you do it.</p>'+(sg.list.length?'<span class="lbl mt8">Quick add for '+esc(s.name)+'</span><div class="chips">'+sg.list.map(function(n){return'<button class="chip dash" data-a="sugAdd" data-n="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+'<button class="addbtn" data-a="libOpen" data-for="session" data-g="'+sg.g+'">+ '+(sg.list.length?'Browse all exercises':'Add exercises')+'</button></div>'}
   h+='<div class="list mt16">'+s.slots.map(function(sl,i){var o=optOf(sl),L=lastAny(exKey(sl.name,slotCombo(sl,o))),d=L?dayDiff(Date.now(),L.wk.end):null;
@@ -961,7 +979,7 @@ VIEW.log=function(){var a=S.active;if(!a)return VIEW.today();var e=a.entries[a.i
   var h=top('toActive',a.sessionName+' · '+(a.idx+1)+' of '+a.entries.length,'<button class="icon" data-a="exHistory" aria-label="Exercise history">'+I.clock+'</button>');
   h+=restHtml()+longHtml();
   h+='<h1 class="disp mt12" style="font-size:'+(e.name.length>14?40:52)+'px">'+esc(e.name)+'</h1>';
-  var em=exMus(e.name);h+='<div class="inline mt12" style="gap:12px">'+(em.length?'<span class="mfig" aria-hidden="true">'+musFig(musSide(em),em)+'</span>':'')+(slotFor(e)?'<button class="chip" data-a="sheet" aria-label="Swap machine or variation">'+esc(e.optionName||'Options')+I.swap+'</button>':'')+'<span class="quiet" style="font-size:13px;line-height:1.45">'+(LA?'Last done '+ago(LA.wk.end).toLowerCase():'First time')+(best?'<br>'+term('best','Best')+' '+esc(fmtSet(best,e.kind))+(time||!best.w?'':' '+S.unit):'')+'</span></div>';
+  var em=exMus(e.name),xi=exImg(e.name,(o||{}).name,e.variant);h+='<div class="inline mt12" style="gap:12px">'+(xi?'<img class="limg" src="'+xi+'" alt="" decoding="async">':em.length?'<span class="mfig" aria-hidden="true">'+musFig(musSide(em),em)+'</span>':'')+(slotFor(e)?'<button class="chip" data-a="sheet" aria-label="Swap machine or variation">'+esc(e.optionName||'Options')+I.swap+'</button>':'')+'<span class="quiet" style="font-size:13px;line-height:1.45">'+(LA?'Last done '+ago(LA.wk.end).toLowerCase():'First time')+(best?'<br>'+term('best','Best')+' '+esc(fmtSet(best,e.kind))+(time||!best.w?'':' '+S.unit):'')+'</span></div>';
   if(o&&(!S.guide||o.note)&&['machine','cable','smith'].indexOf(eq)>=0){if(V.noteEdit)h+='<form class="inline mt8" data-f="note"><label for="note-in" class="vh">Your setup</label><input class="field" id="note-in" value="'+esc(o.note||'')+'" placeholder="Seat 4, knee pad 2" maxlength="60" autocomplete="off"><button class="mini" aria-label="Save setting">'+I.checkS+'</button></form>';
     else h+='<button class="note-btn mt8" data-a="noteEdit">'+I.gearS+(o.note?'<span>'+esc(o.note)+'</span>':'<span class="quiet">Note your setup, like seat height</span>')+'</button>'}
   h+='<button class="note-btn" data-a="vidOpen">'+I.play+'<span>How-to video</span></button>';
@@ -1448,6 +1466,9 @@ app.addEventListener('input',function(ev){var t=ev.target;if(t.matches('.big'))t
 app.addEventListener('submit',function(ev){if(ev.target.id==='lib-form')ev.preventDefault()},true);
 app.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[role=button][data-a]')){ev.preventDefault();ev.target.click();return}if(ev.key==='Enter'&&ev.target.matches('.big')){ev.target.blur()}if(ev.key==='Enter'&&ev.target.id==='lib-q'){ev.preventDefault();var nb=$('lib-new');if(nb&&!nb.hidden&&(V.lib.q||'').trim())ACT.libNew();else ev.target.blur()}if(ev.key==='Escape'&&(V.lib||V.exSheet||V.sheet||V.vid||V.term||V.help)){V.lib=null;V.exSheet=false;V.sheet=false;V.vid=false;V.term=null;V.help=null;render()}});
 render(true);
+/* Save the images for your own sessions on the phone, so they show offline at the gym. */
+setTimeout(function(){if(!('caches' in window)||!navigator.serviceWorker)return;var u={};S.programs.forEach(function(p){p.sessions.forEach(function(se){var si=sessImg(se);if(si)u[si]=1;se.slots.forEach(function(sl){(sl.options.length?sl.options:[{}]).forEach(function(o){var x=exImg(sl.name,o.name,sl.variant);if(x)u[x]=1})})})});
+  navigator.serviceWorker.ready.then(function(){Object.keys(u).forEach(function(k){fetch(k).catch(function(){})})})},5000);
 })();
 </script>
 
