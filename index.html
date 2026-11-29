@@ -338,7 +338,12 @@ button.row:active{background:var(--surface)}
 .wbar b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wbar .t{font-variant-numeric:tabular-nums;color:var(--soft)}.wbar .quiet{font-size:12px}.wbar .go{margin-left:auto;font-weight:600;display:flex;align-items:center;gap:2px;flex:none}.wbar .go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .exlist{display:flex;flex-direction:column;gap:8px}
 .exrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:76px;padding:12px 14px;border-radius:4px;background:var(--surface);border:1px solid transparent;transition:background .15s,border-color .15s,transform .12s;animation:rowIn .3s ease-out both;animation-delay:calc(var(--i,0)*35ms)}
-.exrow:hover{background:var(--raised)}.exrow:active{transform:scale(.985)}
+.exrow:hover{background:var(--raised)}
+.exrow.edit{gap:6px;padding-right:6px;cursor:default}.exrow.edit:hover{background:var(--surface)}.exrow.edit:active{transform:none}.exrow.edit .ix{margin-right:8px}
+.exrow.warnrow{border-color:var(--accent)}
+.mv{width:40px;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg);background:var(--raised)}.mv:disabled{opacity:.3}
+.mv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mv.rm{color:var(--soft)}.mv.rm.on{width:auto;padding:0 12px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px}.exrow:active{transform:scale(.985)}
 .exrow .ix{width:28px;height:28px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:18px;font-weight:700;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .exrow .ix svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .exrow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.exrow .nm b{font-size:17px;font-weight:600}.exrow .nm>span{font-size:13px;color:var(--quiet)}
@@ -718,8 +723,14 @@ function slotTag(sl,o,L,d){if(painLast({slotId:sl.id,name:sl.name}))return'<span
 function firstTodo(a){if(a.entries[a.idx]&&a.entries[a.idx].sets.length<a.entries[a.idx].target)return a.idx;for(var k=0;k<a.entries.length;k++)if(a.entries[k].sets.length<a.entries[k].target)return k;return null}
 VIEW.active=function(){var a=S.active;if(!a)return VIEW.today();var nx=firstTodo(a),left=a.entries.filter(function(e){return e.sets.length<e.target}).length;
   var h=top('home',a.ramp?'Easing back · '+pct(a.ramp.pct):'In progress')+longHtml();
-  h+='<h1 class="disp mt12" style="font-size:'+Math.min(84,dispSize(a.sessionName))+'px">'+esc(a.sessionName)+'</h1><p class="soft mt8">'+(a.entries.length?(left?left+' of '+a.entries.length+' exercises to go. Tap any one, in whatever order the gym allows.':'All exercises done. Nice work.'):'Add your first exercise below.')+'</p>';
-  h+='<div class="exlist mt16">'+a.entries.map(function(e,i){var done=e.sets.length>=e.target,isNx=i===nx,pips='';for(var k=0;k<Math.max(e.target,e.sets.length);k++)pips+='<i class="'+(k<e.sets.length?'on':'')+'"></i>';
+  h+='<h1 class="disp mt12" style="font-size:'+Math.min(84,dispSize(a.sessionName))+'px">'+esc(a.sessionName)+'</h1><p class="soft mt8">'+(a.entries.length?(left?left+' exercise'+(left===1?'':'s')+' left · Tap any exercise to start':'All exercises done. Nice work.'):'Add your first exercise below.')+'</p>';
+  if(a.entries.length)h+='<div class="inline mt16" style="justify-content:space-between"><span class="lbl">'+(V.edit?'Edit today\'s list':'Today\'s exercises')+'</span><button class="txt sm" data-a="exEdit" style="padding:0">'+(V.edit?'Done':'Edit')+'</button></div>';
+  if(V.edit){h+='<p class="quiet sm mt8">Move exercises up or down, or remove what you\'re skipping. This only changes today, not your program.</p><div class="exlist mt12">'+a.entries.map(function(e,i){var ar=armed('rx'+i),n=e.sets.length;
+      return'<div class="exrow edit'+(ar?' warnrow':'')+'"><span class="ix">'+(i+1)+'</span><span class="nm"><b>'+esc(e.name)+'</b><span>'+(ar?'<span class="acc">Remove it? Its '+n+' logged set'+(n===1?'':'s')+' will be deleted.</span>':esc(e.optionName||'')+(n?' · '+n+' set'+(n===1?'':'s')+' logged':''))+'</span></span>'+
+        '<button class="mv" data-a="exMove" data-i="'+i+'" data-d="-1" aria-label="Move '+esc(e.name)+' up"'+(i?'':' disabled')+'>'+I.down.replace('<svg','<svg style="transform:rotate(180deg)"')+'</button><button class="mv" data-a="exMove" data-i="'+i+'" data-d="1" aria-label="Move '+esc(e.name)+' down"'+(i<a.entries.length-1?'':' disabled')+'>'+I.down+'</button>'+
+        '<button class="mv rm'+(ar?' on':'')+'" data-a="exRemove" data-i="'+i+'" aria-label="'+(ar?'Tap again to remove ':'Remove ')+esc(e.name)+'">'+(ar?'Remove':I.x)+'</button></div>'}).join('')+'</div>';
+    return{body:h,foot:'<div class="foot"><button class="main" data-a="exEdit">Done'+I.check+'</button></div>'}}
+  h+='<div class="exlist mt12">'+a.entries.map(function(e,i){var done=e.sets.length>=e.target,isNx=i===nx,pips='';for(var k=0;k<Math.max(e.target,e.sets.length);k++)pips+='<i class="'+(k<e.sets.length?'on':'')+'"></i>';
     return'<button class="exrow'+(done?' done':'')+(isNx?' next':'')+'" style="--i:'+i+'" data-a="openLog" data-i="'+i+'" aria-label="'+esc(e.name)+', '+e.sets.length+' of '+e.target+' sets'+(isNx?', up next':'')+'">'+
       '<span class="ix">'+(done?I.checkS:i+1)+'</span><span class="nm">'+(isNx?'<span class="upnext">Up next</span>':'')+'<b>'+esc(e.name)+'</b><span>'+esc(e.optionName||'')+'</span><span class="pips" aria-hidden="true">'+pips+'</span></span><span class="cnt">'+e.sets.length+'/'+e.target+'</span>'+I.chev+'</button>'}).join('')+'</div>';
   h+='<button class="addbtn mt16" data-a="libOpen" data-for="workout">+ Add exercises for today</button>';
@@ -1098,6 +1109,10 @@ var ACT={
   rampOff:function(){V.ramp=false;render()},
   quick:function(){if(S.active)return;startWorkout({id:null,name:'Quick workout',slots:[]},true);go('active')},
   start:function(d){var s=findSession(d.id);if(!s||S.active)return;startWorkout(s,!!V.ramp);go('log')},
+  exEdit:function(){V.edit=!V.edit;V.arm=null;render()},
+  exMove:function(d){var a=S.active,i=+d.i,j=i+(+d.d);if(!a||j<0||j>=a.entries.length)return;var cur=a.entries[a.idx],t=a.entries[i];a.entries[i]=a.entries[j];a.entries[j]=t;a.idx=Math.max(0,a.entries.indexOf(cur));a.draft=null;V.arm=null;save();buzz(5);render()},
+  exRemove:function(d){var a=S.active,i=+d.i,e=a&&a.entries[i];if(!e)return;var go2=function(){var cur=a.entries[a.idx];a.entries.splice(i,1);var k=a.entries.indexOf(cur);a.idx=k<0?0:k;a.draft=null;V.arm=null;if(!a.entries.length)V.edit=false;save();buzz(10);render();toast('<b>'+esc(e.name)+'</b> removed from today')};
+    if(e.sets.length)twoTap('rx'+i,go2);else go2()},
   openLog:function(d){S.active.idx=+d.i;S.active.draft=null;save();go('log')},
   reps:function(d){var x=draft();x.r=Math.max(1,x.r+ +d.d);save();render()},
   warm:function(){var x=draft();x.warm=!x.warm;save();render()},
@@ -1229,7 +1244,7 @@ var FORM={
   addSlot:function(v){var s=findSession(V.id);if(s){s.slots.push(X(v,['']));save();render()}}
 };
 $('toasts').addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(t&&ACT[t.dataset.a])ACT[t.dataset.a](t.dataset)});
-app.addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(!t||t.disabled)return;var a=t.dataset.a;if(t.getAttribute('aria-disabled')==='true')return;if(V.arm&&['discard','delWorkout','delProgram','delSession','delSlot','wipe','rmSet','finishEarly'].indexOf(a)<0)V.arm=null;if(ACT[a])ACT[a](t.dataset,t)});
+app.addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(!t||t.disabled)return;var a=t.dataset.a;if(t.getAttribute('aria-disabled')==='true')return;if(V.arm&&['discard','delWorkout','delProgram','delSession','delSlot','wipe','rmSet','finishEarly','exRemove'].indexOf(a)<0)V.arm=null;if(ACT[a])ACT[a](t.dataset,t)});
 app.addEventListener('change',function(ev){var t=ev.target.closest('[data-c]');if(t&&CHG[t.dataset.c])CHG[t.dataset.c](t.value,t.dataset,t)});
 app.addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target.closest('[data-f]');if(!f)return;var inp=f.querySelector('input'),v=(inp.value||'').trim();if(f.dataset.f==='note'){FORM.note(v);return}if(v&&FORM[f.dataset.f])FORM[f.dataset.f](v)});
 app.addEventListener('input',function(ev){var t=ev.target;if(t.matches('.big'))t.style.cssText=bigStyle(t.value||'0');if(t.id==='lib-q'&&V.lib){V.lib.q=t.value;filterLib()}if(t.id==='mk-url'&&V.lib&&V.lib.make)V.lib.make.url=t.value;if(t.id==='mk-name'&&V.lib&&V.lib.make){V.lib.make.name=t.value;var M=V.lib.make,b=$('mk-save');if(b)b.disabled=!(M.name.trim()&&Object.keys(M.eq).length)}if(t.id==='ex-q'){V.exq=t.value;var q=t.value.toLowerCase();document.querySelectorAll('#ex-list .librow').forEach(function(r){r.hidden=q&&r.dataset.q.indexOf(q)<0})}});
