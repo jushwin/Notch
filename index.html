@@ -283,7 +283,7 @@ button.row:active{background:var(--surface)}
 .term{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1.5px;padding:0;min-height:0;display:inline}
 .gi{width:36px;height:36px;border-radius:8px;background:var(--raised);display:flex;align-items:center;justify-content:center;flex:none;color:var(--soft)}
 .gi.im{width:56px;height:56px;background:none;margin:-6px -4px}.gi.im img{width:100%;height:100%;object-fit:contain}
-.simg{margin:16px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px}.simg img{width:100%;max-width:340px;height:auto;max-height:210px;object-fit:contain}.simg figcaption{font-size:14px;text-align:center}
+.simg{margin:16px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px}.simg img{width:100%;max-width:340px;height:auto;max-height:210px;object-fit:contain}.simg figcaption{font-size:14px;text-align:center}.simg.home img{max-height:250px;animation:heroIn .45s cubic-bezier(.2,.8,.2,1) both}
 .limg{width:108px;height:108px;object-fit:contain;flex:none;margin:-8px -4px -8px -10px}
 .gi svg{width:26px;height:26px;fill:#55555C}.gi.xi{width:44px;height:44px;border-radius:10px}.gi.xi svg{width:40px;height:40px}
 .xi .f,.xi .b,.xi .g,.xi .a{fill:none;stroke-linecap:round;stroke-linejoin:round}.xi .f{stroke:var(--fg)}.xi .b{stroke:#8E8E96}.xi .g{stroke:#6A6A72}.xi .a{stroke:var(--accent)}.xi .fd{fill:var(--fg)}.xi .ad{fill:var(--accent)}.xi .gd{fill:#6A6A72}.xi .hd{fill:var(--raised)}
@@ -483,6 +483,9 @@ function sessImg(s){var k=null;SIMG.some(function(r){if(r[0].test(s.name)){k=r[1
     if(gs.length===1)k=G[gs[0]];else if(gs.length>1){var up=gs.every(function(g){return g!=='Legs'}),lo=gs.every(function(g){return g==='Legs'||g==='Core'});
       k=up?(gs.join()==='Chest,Shoulders,Arms'?'push':gs.join()==='Back,Arms'?'pull':'upper'):lo?'lower':'full'}}
   return k?'img/s/'+k+'.webp':null}
+/* Session image on the home screen: the muscles today's session works. */
+function homeFig(s){var si=sessImg(s);if(!si)return'';var gs=sessGroups(s);
+  return'<figure class="simg home mt24" aria-label="'+esc(gs.length?'Works '+gs.join(', ').toLowerCase():s.name)+'"><img src="'+si+'" alt="" decoding="async" onerror="this.parentNode.hidden=true">'+(gs.length?'<figcaption class="soft">Works '+gs.join(', ').replace(/, ([^,]*)$/,' and $1').toLowerCase()+'</figcaption>':'')+'</figure>'}
 function muscleMap(hl){return'<div class="mmap" aria-hidden="true">'+musFig('a',hl)+musFig('p',hl)+'</div>'}
 var XI=(function(){
 function L(a,b,w,c){return'<path class="'+(c||'f')+'" d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke-width="'+w+'"/>'}
@@ -877,7 +880,7 @@ VIEW.today=function(){var p=prog(),m=mainSessions(p),nx=nextSession(),ramp=!S.ac
   if(S.sample)h+='<div class="note mt12"><span><b style="color:var(--fg)">Example workouts are on</b><br>Made-up workouts fill History and Progress. Your own logs stay when you clear them.</span><button class="txt" data-a="sampleOff">Clear</button></div>';
   h+=streakAlert();
   if(S.active){var a=S.active,done=a.entries.reduce(function(t,e){return t+e.sets.length},0);
-    h+='<div class="mt32"><div class="lbl acc">Workout in progress</div><h1 class="disp mt8" style="font-size:'+dispSize(a.sessionName)+'px">'+esc(a.sessionName)+'</h1><p class="soft mt16">'+done+' set'+(done===1?'':'s')+' logged so far</p></div>';
+    h+='<div class="mt32"><div class="lbl acc">Workout in progress</div><h1 class="disp mt8" style="font-size:'+dispSize(a.sessionName)+'px">'+esc(a.sessionName)+'</h1><p class="soft mt16">'+done+' set'+(done===1?'':'s')+' logged so far</p></div>';var as=findSession(a.sessionId);if(as)h+=homeFig(as);
     return{body:h,foot:'<div class="foot"><button class="main" data-a="go" data-v="active">Resume'+I.arrow+'</button></div>'+nav('today')}}
   if(!nx){h+='<div class="mt32"><h1 class="disp" style="font-size:64px">No sessions yet</h1><p class="soft mt16">Add a session to this program to start logging.</p></div>';
     return{body:h,foot:'<div class="foot"><button class="main" data-a="editProgram" data-id="'+p.id+'">Add a session'+I.arrow+'</button></div>'+nav('today')}}
@@ -889,6 +892,7 @@ VIEW.today=function(){var p=prog(),m=mainSessions(p),nx=nextSession(),ramp=!S.ac
     h+=others(p,nx);
     return{body:h,foot:'<div class="foot"><button class="main" data-a="openSession" data-id="'+nx.id+'" data-ramp="1">Start at '+pct(ramp.plan[ramp.step])+I.arrow+'</button><button class="txt" data-a="openSession" data-id="'+nx.id+'" data-ramp="0">Use my normal weights</button></div>'+nav('today')}}
   h+='<div class="mt32"><div class="lbl acc">'+(isNext?'Next up':'Your pick')+'</div><h1 class="disp mt8 hero" style="font-size:'+dispSize(nx.name)+'px">'+esc(nx.name)+'</h1><p class="soft mt16">'+nx.slots.length+' exercise'+(nx.slots.length===1?'':'s')+' · '+(ld?'last done '+ago(ld).toLowerCase():'not done yet')+'</p></div>';
+  h+=homeFig(nx);
   h+=soonAlert(nx);
   h+=others(p,nx);
   var wc=weekCount(),tg=Math.max(1,p.days||m.length),bars='';for(var i=0;i<tg;i++)bars+='<i class="'+(i<wc?'on':'')+'"></i>';
