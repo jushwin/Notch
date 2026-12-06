@@ -1,6 +1,6 @@
 // Notch offline support: keeps the app shell on the phone so it opens in the gym without signal.
 // Bump VERSION whenever index.html changes so phones pick up the new version.
-var VERSION = 'notch-v30';
+var VERSION = 'notch-v31';
 // Exercise pictures live in their own cache so an app update doesn't make the phone download them again.
 // Bump IMGC only when a picture is replaced under the same file name.
 var IMGC = 'notch-img-1';
