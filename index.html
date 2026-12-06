@@ -72,6 +72,8 @@ h1,h2,p{margin:0}
 .tile .num{font-size:40px;line-height:1}
 .tile span:last-child{font-size:13px;color:var(--soft)}
 .lvcard{background:var(--surface);border-radius:4px;padding:14px}
+.lvmore{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.lvmore svg{width:16px;height:16px}
+.lvrow{align-items:center;gap:12px;text-align:left;width:100%}.lvmini{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;height:5px;margin-top:8px}.lvmini .lvm{top:-4px;height:13px;width:3px;margin-left:-1.5px}
 .bars{display:grid;gap:6px}
 .bars i{height:8px;background:var(--raised);display:block}
 .bars i.on{background:var(--accent)}
@@ -1092,22 +1094,31 @@ function lvlM(T,w,r){return T.reps?r:e1rm(w,r)}
 function lvlIdx(T,m){var i=-1;T.t.forEach(function(x,j){if(m>=x)i=j});return i}
 function lvlPos(m,t){var P=[0,10,30,50,70,90],T=[0].concat(t);if(m>=t[4])return Math.min(100,90+10*(m-t[4])/(t[4]*.25));for(var j=1;j<T.length;j++)if(m<T[j])return P[j-1]+(P[j]-P[j-1])*(m-T[j-1])/(T[j]-T[j-1]);return 100}
 function lvlBarHTML(T,m){var i=lvlIdx(T,m);return'<div class="lvbar" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=i?' on':'')+'"></span>'}).join('')+'<i class="lvm" style="left:'+lvlPos(m,T.t).toFixed(1)+'%"></i></div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===i?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>'}
-function lvlInner(e,d){var T=lvlE(e);if(!T)return'';var m=lvlM(T,d.w,d.r),i=lvlIdx(T,m),t=T.t,rd=function(x,up){return T.reps?Math.round(x)+' reps':n((up?Math.ceil:Math.floor)(x/2.5)*2.5)+' '+S.unit};
-  var nx=i<4?' '+LVN[i+1]+' from '+(T.reps?'':'about ')+rd(t[i+1],true)+'.':'';
-  return lvlBarHTML(T,m)+'<p class="quiet sm mt4"><b class="soft">'+(i<0?'Starting out':LVN[i])+'</b> · '+(T.reps?'this set is '+rd(m)+'.':'this set is like about '+rd(m)+' for one rep.')+nx+(T.mach?' Machines vary, so take this as rough.':'')+'</p>'}
+function lvlInner(e,d){var T=lvlE(e);return T?lvlBarHTML(T,lvlM(T,d.w,d.r)):''}
 function lvlHTML(e,d){var o=optRec(e);if(!lvlHas(e.name,o&&o.name))return'';if(lvlE(e))return'<div class="lvl mt12" id="lvl" aria-live="polite">'+lvlInner(e,d)+'</div>';
   if((S.profile||{}).lvHide||(lvlSex()&&e.uni))return'';return'<div class="inline mt12" style="justify-content:space-between"><button class="txt sm" data-a="toProfile">See your level: add sex and body weight</button><button class="txt sm quiet" data-a="lvlHide" aria-label="Don\'t show strength levels">Hide</button></div>'}
 function updLvl(){var a=S.active,e=a&&a.entries[a.idx],el=$('lvl');if(e&&el)el.innerHTML=lvlInner(e,draft())}
 /* Where you stand: your best set on each exercise, as a level; overall is the middle one. */
 function lvlStand(){var best={};S.workouts.forEach(function(w){w.entries.forEach(function(e){if(e.kind==='time')return;var T=lvlH(e);if(!T)return;var k=exKey(e.name,e.optionName);
-  real(e.sets).forEach(function(z){if(z.warm)return;var m=lvlM(T,z.w,z.r);if(!best[k]||m>best[k].m)best[k]={m:m,T:T,name:e.name,opt:e.optionName}})})});
+  real(e.sets).forEach(function(z){if(z.warm)return;var m=lvlM(T,z.w,z.r);if(!best[k]||m>best[k].m)best[k]={k:k,m:m,T:T,name:e.name,opt:e.optionName}})})});
   return Object.keys(best).map(function(k){var b=best[k];b.i=lvlIdx(b.T,b.m);b.p=lvlPos(b.m,b.T.t);return b})}
 function lvlCard(){var L=lvlStand();if(!lvlSex()||!(+(S.profile||{}).bw)){if((S.profile||{}).lvHide||!S.workouts.length)return'';return'<div class="lvcard mt16"><span class="lbl">Where you stand</span><p class="soft sm mt4">Add your sex and body weight to see your level, from Beginner to Elite.</p><button class="txt sm mt8" data-a="toProfile">Add them in Profile</button></div>'}
-  if(!L.length)return'';L.sort(function(a,b){return b.p-a.p});var mid=L[Math.floor((L.length-1)/2)],ov=mid.i,cnt=[0,0,0,0,0];L.forEach(function(b){if(b.i>=0)cnt[b.i]++});
-  var lab=function(b){return esc(b.name)+(b.opt?' ('+esc(qn(b.opt))+')':'')+', '+(b.i<0?'starting out':LVN[b.i].toLowerCase())};
-  return'<div class="lvcard mt16"><span class="lbl">Where you stand</span><div class="disp mt4" style="font-size:40px;line-height:1">'+(ov<0?'Starting out':LVN[ov])+'</div>'+
-    '<div class="lvbar mt12" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=ov?' on':'')+'"></span>'}).join('')+'</div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===ov?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>'+
-    '<p class="soft sm mt8">The middle of your best sets on '+L.length+' exercise'+(L.length===1?'':'s')+(L.length>2?' ('+cnt.map(function(c,j){return c?c+' '+LVN[j].toLowerCase():''}).filter(Boolean).join(', ')+')':'')+'.'+(L.length>1?' Strongest: '+lab(L[0])+'. Most room to grow: '+lab(L[L.length-1])+'.':'')+'</p></div>'}
+  if(!L.length)return'';var ov=lvlOverall(L);
+  return'<button class="lvcard mt16" data-a="go" data-v="levels" style="display:block;width:100%;text-align:left"><span class="inline" style="justify-content:space-between"><span class="lbl">Where you stand</span><span class="soft sm lvmore">See all '+L.length+I.arrow+'</span></span><span class="disp mt4" style="display:block;font-size:40px;line-height:1">'+(ov<0?'Starting out':LVN[ov])+'</span>'+lvlSeg(ov)+'</button>'}
+function lvlOverall(L){var a=L.map(function(b){return b.p}).sort(function(x,y){return y-x}),mid=a[Math.floor((a.length-1)/2)],i=-1;L.forEach(function(b){if(b.p===mid)i=b.i});return i}
+function lvlSeg(ov,pos){return'<span class="lvbar mt12" style="display:grid" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=ov?' on':'')+'"></span>'}).join('')+(pos!=null?'<i class="lvm" style="left:'+pos.toFixed(1)+'%"></i>':'')+'</span><span class="lvn" style="display:grid" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===ov?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</span>'}
+/* Strength levels page: overall, strongest and weakest, then every exercise. */
+VIEW.levels=function(){var L=lvlStand(),h=top('toProgress','Strength levels');if(!L.length||!lvlSex())return{body:h+'<p class="soft mt16">Log a few sets and add your sex and body weight in Profile to see your levels.</p>',foot:''};
+  L.sort(function(a,b){return b.p-a.p});var ov=lvlOverall(L),lv=function(b){return b.i<0?'Starting out':LVN[b.i]};
+  h+='<span class="lbl mt16" style="display:block">Overall</span><div class="disp mt4" style="font-size:56px;line-height:1">'+(ov<0?'Starting out':LVN[ov])+'</div>'+lvlSeg(ov)+'<p class="quiet sm mt8">The middle of your best sets across '+L.length+' exercise'+(L.length===1?'':'s')+'.</p>';
+  if(L.length>1){var hi=function(t,b){return'<button class="tile" data-a="lvlEx" data-k="'+esc(b.k)+'" style="text-align:left"><span class="lbl" style="font-size:11px">'+t+'</span><b style="font-size:16px;margin-top:4px">'+esc(b.name)+'</b><span>'+lv(b)+'</span></button>'};
+    h+='<div class="tiles mt16" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+hi('Strongest',L[0])+hi('Most room to grow',L[L.length-1])+'</div>'}
+  h+='<h2 class="lbl mt24">Every exercise</h2><div class="list mt8">'+L.map(function(b){var c=catFind(b.name),parts=String(b.opt||'').split(' · '),q='',v='';if(c)parts.forEach(function(t){if(c[3].indexOf(t)>=0)q=t;if(c[2].indexOf(t)>=0)v=t});
+    return'<button class="row lvrow" data-a="lvlEx" data-k="'+esc(b.k)+'">'+gIcon(b.name,q,v)+'<span class="nm" style="flex:1;min-width:0"><span class="inline" style="justify-content:space-between"><b>'+esc(b.name)+'</b><span class="sm'+(b===L[0]?'':' soft')+'" style="font-weight:600">'+lv(b)+'</span></span><span>'+esc(qn(b.opt))+'</span>'+
+      '<span class="lvmini" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=b.i?' on':'')+'"></span>'}).join('')+'<i class="lvm" style="left:'+b.p.toFixed(1)+'%"></i></span></span></button>'}).join('')+'</div>';
+  h+='<p class="quiet sm mt16">A rough guide from your best set on each exercise. Machines differ between brands, so their levels are rougher.</p>';
+  return{body:h,foot:''}};
+
 /* Sex and body weight, shared by setup and Profile. */
 function lvlSetup(){var pf=S.profile||{},sx=pf.sex||'';return'<div class="inline mt8" style="gap:8px;align-items:center"><span class="soft sm" style="min-width:92px">Sex</span><div class="chips" role="group" aria-label="Sex">'+[['m','Male'],['f','Female']].map(function(x){var on=sx===x[0];return'<button class="chip'+(on?' on':'')+'" data-a="profSex" data-s="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
   '<div class="inline mt8" style="gap:8px;align-items:center"><label class="soft sm" for="prof-bw" style="min-width:92px">Body weight</label><input class="field" id="prof-bw" data-c="profBw" inputmode="decimal" value="'+(pf.bw?n(pf.bw):'')+'" placeholder="e.g. '+(S.unit==='lb'?'165':'75')+'" style="max-width:120px"><span class="soft sm">'+S.unit+'</span></div>'}
@@ -1314,7 +1325,8 @@ VIEW.progress=function(){var all=keysWithHistory(),h='<h1 class="disp" style="fo
   if(ser.length){var normal=ser.filter(function(p){return!p.ramp}),first=(normal[0]||ser[0]),last=(normal[normal.length-1]||ser[ser.length-1]),dv=last.v-first.v,u=cur.kind==='time'?'min':(last.set.w?S.unit:'reps');
     h+='<div class="bigrow mt16"><span class="num" style="font-size:88px;line-height:.9;letter-spacing:-.02em">'+n(last.v)+'</span><span class="soft" style="font-weight:600">'+u+(cur.kind!=='time'&&last.set.w?' × '+last.set.r:'')+'</span></div>';
     h+='<p class="soft mt8" style="font-size:14px">'+(ser.length<2?'One session so far. The line starts with your next one.':(dv>0?'<span class="acc" style="font-weight:600">+'+n(dv)+' '+u+'</span> since '+esc(first.d.toLowerCase()):dv<0?n(dv)+' '+u+' since '+esc(first.d.toLowerCase()):'Level since '+esc(first.d.toLowerCase())))+'</p>';
-    h+='<div class="mt12">'+lineChart(ser,'Line chart of the top set per session for '+cur.name)+'</div>'}
+    h+='<div class="mt12">'+lineChart(ser,'Line chart of the top set per session for '+cur.name)+'</div>';
+    var lb=null;lvlStand().forEach(function(b){if(b.k===cur.k)lb=b});if(lb)h+='<div class="inline mt24" style="justify-content:space-between"><h2 class="lbl">Your level</h2><span class="sm" style="font-weight:600">'+(lb.i<0?'Starting out':LVN[lb.i])+'</span></div><div class="mt8">'+lvlBarHTML(lb.T,lb.m)+'</div><p class="quiet sm mt8">From your best set'+(lb.T.mach?'. Machines vary, so it\'s rough':'')+'.</p>'}
   else h+='<p class="soft mt16">No sessions for this exercise in this time range.</p>';
   return{body:h,foot:nav('progress'),sheet:V.exSheet?exSheet(all,cur):''}};
 
@@ -1541,7 +1553,7 @@ var ACT={
   hideEq:function(d){var sl=sheetSlot();if(!sl)return;var o=null;sl.options.forEach(function(x){if(x.id===d.id)o=x});if(!o)return;var k=hidKey(sl.name,o);if(S.noEq.indexOf(k)<0)S.noEq.push(k);save();render();toast('<span><b>'+esc(qn(o.name))+'</b> hidden for '+esc(sl.name)+'</span><button class="undo" data-a="showEq" data-k="'+esc(k)+'">Undo</button>')},
   showEq:function(d){S.noEq=S.noEq.filter(function(k){return k!==d.k});save();render();var t=document.querySelector('#toasts .toast');if(t&&t.querySelector('[data-a=showEq]'))t.remove()},
   pDays:function(d){S.programs.forEach(function(p){if(p.id===V.id)p.days=Math.max(1,Math.min(7,(p.days||3)+ +d.d))});save();render()},
-  ptab:function(d){V.ptab=d.t;render()},
+  ptab:function(d){V.ptab=d.t;render()},toProgress:function(){go('progress')},lvlEx:function(d){go('progress',{ptab:'ex',key:d.k})},
   rmSlot:function(d){var x=slotById(d.id);if(!x)return;var idx=x.s.slots.indexOf(x.sl),row=document.querySelector('.erow[data-id="'+d.id+'"]'),fin=function(){x.s.slots.splice(x.s.slots.indexOf(x.sl),1);V.undoRm={sid:x.s.id,sl:x.sl,i:idx};save();render();buzz(10);toast('<span>Removed <b>'+esc(x.sl.name)+'</b></span><button class="undo" data-a="undoRm">Undo</button>')};if(row&&!RM){row.classList.add('gone');setTimeout(fin,200)}else fin()},
   undoRm:function(){var u=V.undoRm;if(!u)return;var s=findSession(u.sid);if(s&&s.slots.indexOf(u.sl)<0){s.slots.splice(Math.min(u.i,s.slots.length),0,u.sl);save();render()}V.undoRm=null;var t=document.querySelector('#toasts .toast');if(t)t.remove()},
   eOpen:function(d){V.open=V.open===d.id?null:d.id;render()},
