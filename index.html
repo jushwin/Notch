@@ -71,6 +71,7 @@ h1,h2,p{margin:0}
 .tile{background:var(--surface);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tile .num{font-size:40px;line-height:1}
 .tile span:last-child{font-size:13px;color:var(--soft)}
+.lvcard{background:var(--surface);border-radius:4px;padding:14px}
 .bars{display:grid;gap:6px}
 .bars i{height:8px;background:var(--raised);display:block}
 .bars i.on{background:var(--accent)}
@@ -1037,30 +1038,79 @@ function hornSvg(pl,np,one){var W=342,H=150,cy=70,g='',tot=0,DIM={};
     '<rect x="154" y="18" width="34" height="78" rx="8" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>'+
     '<rect x="142" y="96" width="58" height="12" rx="5" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>';
   return'<svg class="barsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plate-loaded machine, '+(pl.length?pl.map(n).join(', ')+' '+S.unit:'no plates')+' on each side'+(one?', logged as one side':'')+'">'+g+'</svg>'}
-/* Strength levels: a rough guide built from commonly published body-weight ratios (one-rep max divided by body weight).
-   Free weights only: machines differ too much between brands for a level to mean anything. Dumbbells are per hand. */
+/* Strength levels: a rough guide built from commonly published body-weight ratios (one-rep max divided by body weight),
+   and rep counts for body-weight moves. Dumbbells are per hand. Machines differ between brands, so their levels are rougher. */
 var LVN=['Beginner','Novice','Intermediate','Advanced','Elite'];
-var LVR={'chest press|barbell':[.5,.75,1,1.5,2],'chest press|dumbbell':[.2,.35,.5,.7,.9],'squat|barbell':[.75,1.25,1.5,2,2.5],'squat|dumbbell':[.2,.35,.5,.7,.9],
- 'deadlift|barbell':[1,1.5,2,2.5,3],'deadlift|dumbbell':[.3,.5,.7,.9,1.1],'shoulder press|barbell':[.4,.55,.75,1,1.25],'shoulder press|dumbbell':[.15,.25,.4,.55,.7],
- 'bent-over row|barbell':[.5,.75,1,1.25,1.75],'bent-over row|dumbbell':[.2,.35,.5,.75,1],'t-bar row|barbell':[.5,.75,1.1,1.5,1.9],
- 'biceps curl|barbell':[.2,.4,.6,.85,1.1],'biceps curl|dumbbell':[.1,.2,.3,.45,.6],'hammer curl|dumbbell':[.1,.2,.3,.45,.6],'preacher curl|barbell':[.15,.3,.5,.7,.9],'preacher curl|dumbbell':[.08,.15,.25,.35,.5],
- 'lateral raise|dumbbell':[.05,.1,.2,.3,.4],'front raise|dumbbell':[.05,.1,.18,.27,.35],'rear delt fly|dumbbell':[.04,.08,.14,.2,.28],'chest fly|dumbbell':[.08,.15,.25,.35,.45],
- 'shrug|barbell':[.75,1.25,1.75,2.25,2.75],'shrug|dumbbell':[.3,.5,.75,1,1.25],'upright row|barbell':[.3,.45,.6,.8,1],
- 'romanian deadlift|barbell':[.75,1,1.5,2,2.5],'romanian deadlift|dumbbell':[.25,.4,.6,.8,1],'hip thrust|barbell':[.75,1.25,1.75,2.5,3.25],
- 'skull crusher|barbell':[.2,.35,.5,.75,1],'skull crusher|dumbbell':[.08,.15,.25,.35,.45],'overhead triceps extension|dumbbell':[.1,.2,.3,.45,.6],
- 'lunge|dumbbell':[.15,.25,.4,.6,.8],'bulgarian split squat|dumbbell':[.1,.2,.35,.5,.7]};
-var LVLOW={'squat':1,'deadlift':1,'romanian deadlift':1,'hip thrust':1,'lunge':1,'bulgarian split squat':1};
-function lvlKey(e){var c=catFind(e.name),o=optRec(e);if(!c||e.uni)return null;var k=c[1].toLowerCase()+'|'+(o&&o.name||'').toLowerCase();return LVR[k]?k:null}
-function lvlFor(e){var p=S.profile||{},bw=+p.bw,k=lvlKey(e);if(!k||!bw||(p.sex!=='m'&&p.sex!=='f'))return null;var nm=k.split('|')[0],v=(e.variant||'').toLowerCase(),
-  f=(p.sex==='f'?(LVLOW[nm]?.75:.6):1)*(v==='incline'?.85:v==='close grip'?.9:1);return LVR[k].map(function(x){return x*bw*f})}
+var LVR={'chest press|barbell':[.5,.75,1,1.5,2],'chest press|dumbbell':[.2,.35,.5,.7,.9],'chest press|machine':[.4,.7,1,1.4,1.8],'chest press|plate-loaded':[.5,.85,1.25,1.75,2.25],'chest press|smith':[.45,.7,.95,1.4,1.85],
+ 'chest fly|machine':[.25,.5,.8,1.1,1.5],'chest fly|cable':[.08,.15,.25,.35,.45],'chest fly|dumbbell':[.08,.15,.25,.35,.45],
+ 'lat pulldown|machine':[.4,.65,.9,1.2,1.5],'lat pulldown|cable':[.4,.65,.9,1.2,1.5],'lat pulldown|plate-loaded':[.45,.75,1.05,1.4,1.75],
+ 'seated row|machine':[.4,.65,.9,1.25,1.6],'seated row|cable':[.4,.65,.9,1.25,1.6],'seated row|plate-loaded':[.5,.85,1.25,1.75,2.25],
+ 'iso-lateral row|plate-loaded':[.5,.85,1.25,1.75,2.25],'iso-lateral row|machine':[.4,.7,1,1.4,1.8],'t-bar row|plate-loaded':[.5,.8,1.2,1.6,2.1],'t-bar row|barbell':[.5,.75,1.1,1.5,1.9],
+ 'bent-over row|barbell':[.5,.75,1,1.25,1.75],'bent-over row|dumbbell':[.2,.35,.5,.75,1],'face pull|cable':[.15,.3,.45,.65,.85],'back extension|machine':[.4,.7,1,1.4,1.8],
+ 'deadlift|barbell':[1,1.5,2,2.5,3],'deadlift|dumbbell':[.3,.5,.7,.9,1.1],
+ 'shoulder press|barbell':[.4,.55,.75,1,1.25],'shoulder press|dumbbell':[.15,.25,.4,.55,.7],'shoulder press|machine':[.3,.5,.75,1,1.3],'shoulder press|plate-loaded':[.35,.6,.9,1.25,1.6],'shoulder press|smith':[.35,.5,.7,.95,1.2],
+ 'lateral raise|dumbbell':[.05,.1,.2,.3,.4],'lateral raise|cable':[.04,.08,.14,.2,.28],'lateral raise|machine':[.15,.3,.5,.7,.9],
+ 'rear delt fly|dumbbell':[.04,.08,.14,.2,.28],'rear delt fly|cable':[.04,.08,.14,.2,.28],'rear delt fly|machine':[.15,.3,.5,.7,.9],
+ 'front raise|dumbbell':[.05,.1,.18,.27,.35],'front raise|cable':[.1,.2,.3,.45,.6],
+ 'shrug|barbell':[.75,1.25,1.75,2.25,2.75],'shrug|dumbbell':[.3,.5,.75,1,1.25],'shrug|smith':[.75,1.25,1.75,2.25,2.75],
+ 'upright row|barbell':[.3,.45,.6,.8,1],'upright row|cable':[.25,.4,.55,.75,.95],'upright row|dumbbell':[.1,.18,.27,.37,.48],
+ 'squat|barbell':[.75,1.25,1.5,2,2.5],'squat|dumbbell':[.2,.35,.5,.7,.9],'squat|smith':[.75,1.25,1.5,2,2.5],'squat|machine':[.75,1.25,1.75,2.5,3.25],
+ 'hack squat|machine':[.75,1.25,1.75,2.5,3.25],'hack squat|plate-loaded':[.75,1.5,2.25,3,4],
+ 'bulgarian split squat|dumbbell':[.1,.2,.35,.5,.7],'bulgarian split squat|smith':[.25,.45,.65,.9,1.15],
+ 'leg press|machine':[1,1.75,2.5,3.5,4.5],'leg press|plate-loaded':[1.25,2,3,4.25,5.5],'leg extension|machine':[.4,.7,1,1.4,1.8],
+ 'seated leg curl|machine':[.3,.55,.8,1.1,1.4],'lying leg curl|machine':[.25,.45,.7,.95,1.25],
+ 'romanian deadlift|barbell':[.75,1,1.5,2,2.5],'romanian deadlift|dumbbell':[.25,.4,.6,.8,1],'romanian deadlift|smith':[.75,1,1.5,2,2.5],
+ 'lunge|dumbbell':[.15,.25,.4,.6,.8],'lunge|smith':[.3,.5,.75,1,1.25],
+ 'hip thrust|barbell':[.75,1.25,1.75,2.5,3.25],'hip thrust|machine':[.75,1.25,1.75,2.5,3.25],'hip thrust|smith':[.75,1.25,1.75,2.5,3.25],
+ 'glute kickback|cable':[.08,.15,.25,.35,.5],'glute kickback|machine':[.2,.4,.6,.9,1.2],'hip abduction|machine':[.4,.75,1.1,1.5,2],'hip adduction|machine':[.4,.75,1.1,1.5,2],
+ 'calf raise|machine':[.6,1,1.5,2,2.75],'calf raise|smith':[.5,.9,1.3,1.8,2.4],
+ 'biceps curl|barbell':[.2,.4,.6,.85,1.1],'biceps curl|dumbbell':[.1,.2,.3,.45,.6],'biceps curl|cable':[.2,.35,.5,.7,.9],
+ 'hammer curl|dumbbell':[.1,.2,.3,.45,.6],'hammer curl|cable':[.2,.35,.5,.7,.9],
+ 'preacher curl|barbell':[.15,.3,.5,.7,.9],'preacher curl|dumbbell':[.08,.15,.25,.35,.5],'preacher curl|machine':[.15,.3,.45,.65,.85],
+ 'triceps pushdown|cable':[.2,.35,.55,.8,1.05],'overhead triceps extension|cable':[.15,.3,.45,.65,.85],'overhead triceps extension|dumbbell':[.1,.2,.3,.45,.6],
+ 'skull crusher|barbell':[.2,.35,.5,.75,1],'skull crusher|dumbbell':[.08,.15,.25,.35,.45],
+ 'crunch|machine':[.3,.55,.8,1.1,1.4],'crunch|cable':[.3,.55,.8,1.1,1.4]};
+/* Body-weight moves: reps in one set. */
+var LVB={'push-up|bodyweight':[5,15,30,45,60],'pull-up|bodyweight':[1,5,10,17,25],'dips|bodyweight':[2,8,16,25,35],'squat|bodyweight':[10,25,45,65,90],
+ 'lunge|bodyweight':[5,12,25,40,55],'bulgarian split squat|bodyweight':[5,10,20,30,40],'back extension|bodyweight':[5,15,25,40,55],
+ 'crunch|bodyweight':[15,30,50,75,100],'leg raise|bodyweight':[3,10,20,30,40],'ab wheel|bodyweight':[1,5,12,20,30]};
+var LVLOW={'squat':1,'deadlift':1,'romanian deadlift':1,'hip thrust':1,'lunge':1,'bulgarian split squat':1,'hack squat':1,'leg press':1,'leg extension':1,'seated leg curl':1,'lying leg curl':1,
+ 'glute kickback':1,'hip abduction':1,'hip adduction':1,'calf raise':1,'back extension':1,'crunch':1,'leg raise':1,'ab wheel':1};
+function lvlSex(){var x=(S.profile||{}).sex;return x==='m'||x==='f'?x:null}
+function lvlHas(name,q){var c=catFind(name);if(!c)return false;var k=c[1].toLowerCase()+'|'+String(q||'').toLowerCase();return!!(LVR[k]||LVB[k])}
+/* The five level thresholds for an exercise, or null when there is no level or details are missing. */
+function lvlT(name,q,v,uni){var c=catFind(name),sx=lvlSex();if(!c||!sx)return null;var nm=c[1].toLowerCase(),k=nm+'|'+String(q||'').toLowerCase(),low=!!LVLOW[nm];
+  if(LVB[k]){var fr=sx==='f'?(low?.8:.5):1;return{t:LVB[k].map(function(x){return Math.max(1,Math.round(x*fr))}),reps:true}}
+  var bw=+(S.profile||{}).bw,eq=EQN(q);if(!LVR[k]||!bw)return null;var side=eq==='machine'||eq==='plate'||eq==='cable';if(uni&&!side)return null;
+  var vl=String(v||'').toLowerCase(),f=(sx==='f'?(low?.75:.6):1)*(vl==='incline'?.85:vl==='close grip'?.9:vl==='decline'?1.05:1)*(uni?.5:1);
+  return{t:LVR[k].map(function(x){return x*bw*f}),reps:false,mach:side||eq==='smith'}}
+function lvlE(e){var o=optRec(e);return lvlT(e.name,o&&o.name,e.variant,e.uni)}
+/* For a saved workout entry, read equipment, grip and one-side back out of its option name. */
+function lvlH(e){var c=catFind(e.name);if(!c)return null;var parts=String(e.optionName||'').split(' · '),q='',v='';parts.forEach(function(t){if(c[3].indexOf(t)>=0)q=t;if(c[2].indexOf(t)>=0)v=t});return lvlT(e.name,q||c[3][0]||'',v,parts.indexOf('One side')>=0)}
 function e1rm(w,r){return r>0&&w>0?w*(1+Math.min(r,15)/30):0}
+function lvlM(T,w,r){return T.reps?r:e1rm(w,r)}
+function lvlIdx(T,m){var i=-1;T.t.forEach(function(x,j){if(m>=x)i=j});return i}
 function lvlPos(m,t){var P=[0,10,30,50,70,90],T=[0].concat(t);if(m>=t[4])return Math.min(100,90+10*(m-t[4])/(t[4]*.25));for(var j=1;j<T.length;j++)if(m<T[j])return P[j-1]+(P[j]-P[j-1])*(m-T[j-1])/(T[j]-T[j-1]);return 100}
-function lvlInner(e,d){var t=lvlFor(e);if(!t)return'';var m=e1rm(d.w,d.r),i=0;t.forEach(function(x,j){if(m>=x)i=j});var pos=lvlPos(m,t),rd=function(x){return n(Math.round(x/2.5)*2.5)};
-  var bar='<div class="lvbar" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=i&&m>=t[0]?' on':'')+'"></span>'}).join('')+'<i class="lvm" style="left:'+pos.toFixed(1)+'%"></i></div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===i&&m>=t[0]?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>';
-  var nx=i<4&&m>=t[0]?' '+LVN[i+1]+' from about '+rd(t[i+1])+' '+S.unit+'.':m<t[0]?' Beginner from about '+rd(t[0])+' '+S.unit+'.':'';
-  return bar+'<p class="quiet sm mt4"><b class="soft">'+(m<t[0]?'Starting out':LVN[i])+'</b> · this set is like about '+rd(m)+' '+S.unit+' for one rep.'+nx+'</p>'}
-function lvlHTML(e,d){if(!lvlKey(e))return'';if(!lvlFor(e))return(S.profile&&S.profile.sex==='off')?'':'<button class="txt sm mt12" data-a="toProfile">See your strength level: add your body weight</button>';return'<div class="lvl mt12" id="lvl" aria-live="polite">'+lvlInner(e,d)+'</div>'}
+function lvlBarHTML(T,m){var i=lvlIdx(T,m);return'<div class="lvbar" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=i?' on':'')+'"></span>'}).join('')+'<i class="lvm" style="left:'+lvlPos(m,T.t).toFixed(1)+'%"></i></div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===i?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>'}
+function lvlInner(e,d){var T=lvlE(e);if(!T)return'';var m=lvlM(T,d.w,d.r),i=lvlIdx(T,m),t=T.t,rd=function(x,up){return T.reps?Math.round(x)+' reps':n((up?Math.ceil:Math.floor)(x/2.5)*2.5)+' '+S.unit};
+  var nx=i<4?' '+LVN[i+1]+' from '+(T.reps?'':'about ')+rd(t[i+1],true)+'.':'';
+  return lvlBarHTML(T,m)+'<p class="quiet sm mt4"><b class="soft">'+(i<0?'Starting out':LVN[i])+'</b> · '+(T.reps?'this set is '+rd(m)+'.':'this set is like about '+rd(m)+' for one rep.')+nx+(T.mach?' Machines vary, so take this as rough.':'')+'</p>'}
+function lvlHTML(e,d){var o=optRec(e);if(!lvlHas(e.name,o&&o.name))return'';if(lvlE(e))return'<div class="lvl mt12" id="lvl" aria-live="polite">'+lvlInner(e,d)+'</div>';
+  if((S.profile||{}).lvHide||(lvlSex()&&e.uni))return'';return'<div class="inline mt12" style="justify-content:space-between"><button class="txt sm" data-a="toProfile">See your level: add sex and body weight</button><button class="txt sm quiet" data-a="lvlHide" aria-label="Don\'t show strength levels">Hide</button></div>'}
 function updLvl(){var a=S.active,e=a&&a.entries[a.idx],el=$('lvl');if(e&&el)el.innerHTML=lvlInner(e,draft())}
+/* Where you stand: your best set on each exercise, as a level; overall is the middle one. */
+function lvlStand(){var best={};S.workouts.forEach(function(w){w.entries.forEach(function(e){if(e.kind==='time')return;var T=lvlH(e);if(!T)return;var k=exKey(e.name,e.optionName);
+  real(e.sets).forEach(function(z){if(z.warm)return;var m=lvlM(T,z.w,z.r);if(!best[k]||m>best[k].m)best[k]={m:m,T:T,name:e.name,opt:e.optionName}})})});
+  return Object.keys(best).map(function(k){var b=best[k];b.i=lvlIdx(b.T,b.m);b.p=lvlPos(b.m,b.T.t);return b})}
+function lvlCard(){var L=lvlStand();if(!lvlSex()||!(+(S.profile||{}).bw)){if((S.profile||{}).lvHide||!S.workouts.length)return'';return'<div class="lvcard mt16"><span class="lbl">Where you stand</span><p class="soft sm mt4">Add your sex and body weight to see your level, from Beginner to Elite.</p><button class="txt sm mt8" data-a="toProfile">Add them in Profile</button></div>'}
+  if(!L.length)return'';L.sort(function(a,b){return b.p-a.p});var mid=L[Math.floor((L.length-1)/2)],ov=mid.i,cnt=[0,0,0,0,0];L.forEach(function(b){if(b.i>=0)cnt[b.i]++});
+  var lab=function(b){return esc(b.name)+(b.opt?' ('+esc(qn(b.opt))+')':'')+', '+(b.i<0?'starting out':LVN[b.i].toLowerCase())};
+  return'<div class="lvcard mt16"><span class="lbl">Where you stand</span><div class="disp mt4" style="font-size:40px;line-height:1">'+(ov<0?'Starting out':LVN[ov])+'</div>'+
+    '<div class="lvbar mt12" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=ov?' on':'')+'"></span>'}).join('')+'</div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===ov?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>'+
+    '<p class="soft sm mt8">The middle of your best sets on '+L.length+' exercise'+(L.length===1?'':'s')+(L.length>2?' ('+cnt.map(function(c,j){return c?c+' '+LVN[j].toLowerCase():''}).filter(Boolean).join(', ')+')':'')+'.'+(L.length>1?' Strongest: '+lab(L[0])+'. Most room to grow: '+lab(L[L.length-1])+'.':'')+'</p></div>'}
+/* Sex and body weight, shared by setup and Profile. */
+function lvlSetup(){var pf=S.profile||{},sx=pf.sex||'';return'<div class="inline mt8" style="gap:8px;align-items:center"><span class="soft sm" style="min-width:92px">Sex</span><div class="chips" role="group" aria-label="Sex">'+[['m','Male'],['f','Female']].map(function(x){var on=sx===x[0];return'<button class="chip'+(on?' on':'')+'" data-a="profSex" data-s="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
+  '<div class="inline mt8" style="gap:8px;align-items:center"><label class="soft sm" for="prof-bw" style="min-width:92px">Body weight</label><input class="field" id="prof-bw" data-c="profBw" inputmode="decimal" value="'+(pf.bw?n(pf.bw):'')+'" placeholder="e.g. '+(S.unit==='lb'?'165':'75')+'" style="max-width:120px"><span class="soft sm">'+S.unit+'</span></div>'}
 /* One side at a time only matters on machines and cables, where one arm can move its own handle.
    Dumbbells are logged per hand anyway, and a barbell needs both hands. */
 function uniOK(e){var q=eqOf(e),o=optRec(e);return(q==='machine'||q==='plate'||q==='cable')&&!(o&&/assist/i.test(o.name))}
@@ -1258,7 +1308,7 @@ VIEW.progress=function(){var all=keysWithHistory(),h='<h1 class="disp" style="fo
   h+='<div class="seg mt12" role="tablist">'+[['all','Overall'],['ses','Sessions'],['ex','Exercises']].map(function(t){return'<button role="tab" class="'+(pt===t[0]?'on':'')+'" aria-selected="'+(pt===t[0])+'" data-a="ptab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
   var ent=entriesFor(cur.k).filter(function(x){return x.wk.end>=cut}),ser=seriesFor(cur.k).slice(-ent.length||undefined);if(!ent.length)ser=[];
   h+='<div class="chips mt12">'+[['4w','4 weeks'],['3m','3 months'],['all','All time']].map(function(r){return'<button class="chip'+(range===r[0]?' on':'')+'" data-a="range" data-r="'+r[0]+'" aria-pressed="'+(range===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>';
-  if(pt==='all')return{body:h+progOverall(cut),foot:nav('progress')};
+  if(pt==='all')return{body:h+lvlCard()+progOverall(cut),foot:nav('progress')};
   if(pt==='ses')return{body:h+progSessions(cut),foot:nav('progress')};
   var LAc=lastAny(cur.k);h+='<h2 class="lbl mt24">Exercise</h2><button class="pickbtn mt8" data-a="exPick" aria-haspopup="dialog"><span><b>'+esc(cur.name)+'</b><span class="s">'+esc([qn(cur.opt),LAc?'last done '+ago(LAc.wk.end).toLowerCase():''].filter(Boolean).join(' · '))+'</span></span>'+I.down+'</button>';
   if(ser.length){var normal=ser.filter(function(p){return!p.ramp}),first=(normal[0]||ser[0]),last=(normal[normal.length-1]||ser[ser.length-1]),dv=last.v-first.v,u=cur.kind==='time'?'min':(last.set.w?S.unit:'reps');
@@ -1354,10 +1404,7 @@ var LIM={soon:['Same session again within','hours',12,96,12],streak:['Days in a 
 function sw(act,k,on,label){return'<button class="sw" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+esc(label)+'" data-a="'+act+'" data-k="'+k+'"><i></i></button>'}
 VIEW.profile=function(){var nm=(S.profile&&S.profile.name||'').trim(),ws=S.workouts,h=top('home','Profile');
   h+='<div class="mt16" style="display:flex;align-items:center;gap:16px"><span class="avatar big">'+(nm?esc(nm.charAt(0).toUpperCase()):I.user)+'</span><div style="min-width:0;flex:1"><label class="vh" for="prof-name">Your name</label><input class="field" id="prof-name" data-c="profName" value="'+esc(nm)+'" placeholder="Add your name" maxlength="30" autocomplete="off" style="font-size:20px;font-weight:600"><p class="quiet sm mt4">'+(ws.length?'Training since '+esc(new Date(ws[0].end).toLocaleDateString(undefined,{month:'long',year:'numeric'})):'No workouts yet')+'</p></div></div>';
-  var pf=S.profile||{},sx=pf.sex||'';
-  h+='<h2 class="lbl mt24">Strength levels</h2><p class="quiet sm mt4">A rough guide on barbell and dumbbell lifts, from Beginner to Elite. It uses your body weight and stays on this phone.</p>'+
-    '<div class="inline mt8" style="gap:12px;align-items:center"><label class="soft sm" for="prof-bw" style="min-width:92px">Body weight</label><input class="field" id="prof-bw" data-c="profBw" inputmode="decimal" value="'+(pf.bw?n(pf.bw):'')+'" placeholder="e.g. '+(S.unit==='lb'?'165':'75')+'" style="max-width:120px"><span class="soft sm">'+S.unit+'</span></div>'+
-    '<div class="chips mt8" role="group" aria-label="Which levels to compare with">'+[['m','Men\'s levels'],['f','Women\'s levels'],['off','Off']].map(function(x){var on=sx===x[0];return'<button class="chip'+(on?' on':'')+'" data-a="profSex" data-s="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join('')+'</div>';
+  h+='<h2 class="lbl mt24">Strength levels</h2><p class="quiet sm mt4">Optional. Shows a rough Beginner to Elite level on each exercise and in Progress. Stays on this phone. Tap a choice again to clear it.</p>'+lvlSetup();
   if(S.sample)h+='<p class="quiet sm mt12">These numbers include the example workouts.</p>';
   if(ws.length){var sets=0,vol=0,bests=0;ws.forEach(function(w,i){w.entries.forEach(function(e){sets+=real(e.sets).length});vol+=volOf(w);bests+=bestsIn(i)});var wk=weekRun();
     h+='<div class="tiles mt16" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span class="num" style="font-size:40px">'+ws.length+'</span><span class="soft sm">workouts</span></div><div class="tile"><span class="num" style="font-size:40px">'+wk+'</span><span class="soft sm">week'+(wk===1?'':'s')+' in a row</span></div><div class="tile"><span class="num" style="font-size:40px">'+fmtVol(vol)+'</span><span class="soft sm">'+S.unit+' lifted</span></div><div class="tile"><span class="num acc" style="font-size:40px">'+bests+'</span><span class="soft sm">new bests</span></div></div>';
@@ -1413,6 +1460,7 @@ function customProgram(cs,days){var p={id:uid(),name:'My split',days:days||Math.
 VIEW.onbSetup=function(){var h=obTop(2,'onbProgram')+'<h1 class="disp mt24" style="font-size:52px">A few basics</h1>';
   h+='<h2 class="lbl mt24">Weight unit</h2><div class="chips mt8">'+['kg','lb'].map(function(u){return'<button class="chip'+(S.unit===u?' on':'')+'" data-a="unit" data-u="'+u+'" aria-pressed="'+(S.unit===u)+'">'+u+'</button>'}).join('')+'</div>';
   h+='<h2 class="lbl mt24">Rest between sets</h2><div class="step mt8"><button data-a="restLen" data-d="-15" aria-label="15 seconds less">−</button><span><span class="num">'+(S.rest?Math.floor(S.rest/60)+':'+('0'+S.rest%60).slice(-2):'Off')+'</span></span><button data-a="restLen" data-d="15" aria-label="15 seconds more">+</button></div>';
+  h+='<h2 class="lbl mt24">Strength levels <span class="quiet">· optional</span></h2><p class="quiet sm mt4">Add these to see if a lift is Beginner, Intermediate or Elite. Skip if you like; you can add them later in Profile.</p>'+lvlSetup();
   h+='<div class="alert mt24" style="border-left-color:var(--line)"><b>Pause alerts are on</b><p>Notch suggests a rest day after '+S.limits.streak.v+' days in a row and flags big jumps above your best. Change or turn them off in Settings.</p></div>';
   return{body:h,foot:'<div class="foot"><button class="main" data-a="obFinish">Start training'+I.check+'</button>'+'</div>'}};
 /* ---------- render + events ---------- */
@@ -1560,7 +1608,8 @@ var ACT={
   editBack:function(){if(V.back==='editProgram')go('editProgram',{id:V.backId});else go('session',{id:V.id,ramp:V.ramp})},
   delSlot:function(d){twoTap('dx'+d.id,function(){var x=slotById(d.id);if(x){x.s.slots=x.s.slots.filter(function(sl){return sl.id!==d.id});V.open=null;save()}render()})},
   slotUp:function(d){var x=slotById(d.id);if(!x)return;var i=x.s.slots.indexOf(x.sl);if(i>0){x.s.slots.splice(i,1);x.s.slots.splice(i-1,0,x.sl);save();render()}},
-  profSex:function(d){S.profile=S.profile||{};S.profile.sex=d.s;save();render()},
+  profSex:function(d){S.profile=S.profile||{};S.profile.sex=S.profile.sex===d.s?null:d.s;S.profile.lvHide=false;save();render()},
+  lvlHide:function(){S.profile=S.profile||{};S.profile.lvHide=true;save();render();toast('Hidden. Add your details in Profile any time.')},
   tgt:function(d){var a=S.active,e=a&&a.entries[a.idx];if(!e)return;e.target=Math.min(10,Math.max(1,e.sets.length,e.target+ +d.d));save();render()},
   slotSets:function(d){var x=slotById(d.id);if(!x)return;x.sl.sets=Math.min(10,Math.max(1,x.sl.sets+ +d.d));save();render()},
   unit:function(d){S.unit=d.u;save();render()},stepSize:function(d){S.step=+d.s;save();render()},
@@ -1572,7 +1621,7 @@ var CHG={
   weight:function(v){var x=parseFloat(String(v).replace(',','.'));if(isFinite(x)&&x>=0&&x<2000){var d=draft();d.w=+x.toFixed(2);d.plates=null;save()}render()},
   reps:function(v){var x=parseInt(v,10);if(isFinite(x)&&x>0&&x<1000){draft().r=x;save()}render()},
   exSel:function(v){V.key=v;render()},
-  profBw:function(v){S.profile=S.profile||{};var x=parseFloat(String(v).replace(',','.'));S.profile.bw=x>20&&x<400?x:null;save();render()},
+  profBw:function(v){S.profile=S.profile||{};S.profile.lvHide=false;var x=parseFloat(String(v).replace(',','.'));S.profile.bw=x>20&&x<400?x:null;save();render()},
 profName:function(v){S.profile=S.profile||{};S.profile.name=v.trim().slice(0,30);save();render()},
   pName:function(v){S.programs.forEach(function(p){if(p.id===V.id&&v.trim())p.name=v.trim()});save()},
   sName:function(v,d){var s=findSession(d.id);if(s&&v.trim()){s.name=v.trim();save()}},
