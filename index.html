@@ -51,6 +51,7 @@ h1,h2,p{margin:0}
 .txt.warn{color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.lvbar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;height:8px}.lvs{background:var(--raised);border-radius:2px}.lvs.on{background:#B9B9BF}.lvm{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--bg,#0B0B0C)}.lvn{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--quiet)}.lvn span{text-align:center}.lvn .cur{color:var(--fg);font-weight:700}
 .tgts{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}.tgtb{width:30px;height:30px;border-radius:50%;background:var(--raised);color:var(--fg);font-size:17px;line-height:1;display:inline-grid;place-items:center;letter-spacing:0}.tgtb:disabled{opacity:.3}
 .chip.on{background:var(--fg);border-color:var(--fg);color:var(--ground);font-weight:600}
 .chip.dash{border-style:dashed;color:var(--soft)}
@@ -1036,15 +1037,39 @@ function hornSvg(pl,np,one){var W=342,H=150,cy=70,g='',tot=0,DIM={};
     '<rect x="154" y="18" width="34" height="78" rx="8" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>'+
     '<rect x="142" y="96" width="58" height="12" rx="5" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>';
   return'<svg class="barsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plate-loaded machine, '+(pl.length?pl.map(n).join(', ')+' '+S.unit:'no plates')+' on each side'+(one?', logged as one side':'')+'">'+g+'</svg>'}
+/* Strength levels: a rough guide built from commonly published body-weight ratios (one-rep max divided by body weight).
+   Free weights only: machines differ too much between brands for a level to mean anything. Dumbbells are per hand. */
+var LVN=['Beginner','Novice','Intermediate','Advanced','Elite'];
+var LVR={'chest press|barbell':[.5,.75,1,1.5,2],'chest press|dumbbell':[.2,.35,.5,.7,.9],'squat|barbell':[.75,1.25,1.5,2,2.5],'squat|dumbbell':[.2,.35,.5,.7,.9],
+ 'deadlift|barbell':[1,1.5,2,2.5,3],'deadlift|dumbbell':[.3,.5,.7,.9,1.1],'shoulder press|barbell':[.4,.55,.75,1,1.25],'shoulder press|dumbbell':[.15,.25,.4,.55,.7],
+ 'bent-over row|barbell':[.5,.75,1,1.25,1.75],'bent-over row|dumbbell':[.2,.35,.5,.75,1],'t-bar row|barbell':[.5,.75,1.1,1.5,1.9],
+ 'biceps curl|barbell':[.2,.4,.6,.85,1.1],'biceps curl|dumbbell':[.1,.2,.3,.45,.6],'hammer curl|dumbbell':[.1,.2,.3,.45,.6],'preacher curl|barbell':[.15,.3,.5,.7,.9],'preacher curl|dumbbell':[.08,.15,.25,.35,.5],
+ 'lateral raise|dumbbell':[.05,.1,.2,.3,.4],'front raise|dumbbell':[.05,.1,.18,.27,.35],'rear delt fly|dumbbell':[.04,.08,.14,.2,.28],'chest fly|dumbbell':[.08,.15,.25,.35,.45],
+ 'shrug|barbell':[.75,1.25,1.75,2.25,2.75],'shrug|dumbbell':[.3,.5,.75,1,1.25],'upright row|barbell':[.3,.45,.6,.8,1],
+ 'romanian deadlift|barbell':[.75,1,1.5,2,2.5],'romanian deadlift|dumbbell':[.25,.4,.6,.8,1],'hip thrust|barbell':[.75,1.25,1.75,2.5,3.25],
+ 'skull crusher|barbell':[.2,.35,.5,.75,1],'skull crusher|dumbbell':[.08,.15,.25,.35,.45],'overhead triceps extension|dumbbell':[.1,.2,.3,.45,.6],
+ 'lunge|dumbbell':[.15,.25,.4,.6,.8],'bulgarian split squat|dumbbell':[.1,.2,.35,.5,.7]};
+var LVLOW={'squat':1,'deadlift':1,'romanian deadlift':1,'hip thrust':1,'lunge':1,'bulgarian split squat':1};
+function lvlKey(e){var c=catFind(e.name),o=optRec(e);if(!c||e.uni)return null;var k=c[1].toLowerCase()+'|'+(o&&o.name||'').toLowerCase();return LVR[k]?k:null}
+function lvlFor(e){var p=S.profile||{},bw=+p.bw,k=lvlKey(e);if(!k||!bw||(p.sex!=='m'&&p.sex!=='f'))return null;var nm=k.split('|')[0],v=(e.variant||'').toLowerCase(),
+  f=(p.sex==='f'?(LVLOW[nm]?.75:.6):1)*(v==='incline'?.85:v==='close grip'?.9:1);return LVR[k].map(function(x){return x*bw*f})}
+function e1rm(w,r){return r>0&&w>0?w*(1+Math.min(r,15)/30):0}
+function lvlPos(m,t){var P=[0,10,30,50,70,90],T=[0].concat(t);if(m>=t[4])return Math.min(100,90+10*(m-t[4])/(t[4]*.25));for(var j=1;j<T.length;j++)if(m<T[j])return P[j-1]+(P[j]-P[j-1])*(m-T[j-1])/(T[j]-T[j-1]);return 100}
+function lvlInner(e,d){var t=lvlFor(e);if(!t)return'';var m=e1rm(d.w,d.r),i=0;t.forEach(function(x,j){if(m>=x)i=j});var pos=lvlPos(m,t),rd=function(x){return n(Math.round(x/2.5)*2.5)};
+  var bar='<div class="lvbar" aria-hidden="true">'+LVN.map(function(nm,j){return'<span class="lvs'+(j<=i&&m>=t[0]?' on':'')+'"></span>'}).join('')+'<i class="lvm" style="left:'+pos.toFixed(1)+'%"></i></div><div class="lvn" aria-hidden="true">'+LVN.map(function(nm,j){return'<span'+(j===i&&m>=t[0]?' class="cur"':'')+'>'+nm+'</span>'}).join('')+'</div>';
+  var nx=i<4&&m>=t[0]?' '+LVN[i+1]+' from about '+rd(t[i+1])+' '+S.unit+'.':m<t[0]?' Beginner from about '+rd(t[0])+' '+S.unit+'.':'';
+  return bar+'<p class="quiet sm mt4"><b class="soft">'+(m<t[0]?'Starting out':LVN[i])+'</b> · this set is like about '+rd(m)+' '+S.unit+' for one rep.'+nx+'</p>'}
+function lvlHTML(e,d){if(!lvlKey(e))return'';if(!lvlFor(e))return(S.profile&&S.profile.sex==='off')?'':'<button class="txt sm mt12" data-a="toProfile">See your strength level: add your body weight</button>';return'<div class="lvl mt12" id="lvl" aria-live="polite">'+lvlInner(e,d)+'</div>'}
+function updLvl(){var a=S.active,e=a&&a.entries[a.idx],el=$('lvl');if(e&&el)el.innerHTML=lvlInner(e,draft())}
 /* One side at a time only matters on machines and cables, where one arm can move its own handle.
    Dumbbells are logged per hand anyway, and a barbell needs both hands. */
 function uniOK(e){var q=eqOf(e),o=optRec(e);return(q==='machine'||q==='plate'||q==='cable')&&!(o&&/assist/i.test(o.name))}
 /* Plate-loaded machine used one side at a time: you load one side and log that side, like a dumbbell per hand. */
 function plMult(e){return eqOf(e)==='plate'&&e.uni?1:2}
 function setW(v){var d=draft();d.w=v;updW()}
-function setR(v){var d=draft();d.r=v;var rb=$('r-big');if(rb){rb.textContent=v;bump(rb)}updCur()}
+function setR(v){var d=draft();d.r=v;setTimeout(updLvl);var rb=$('r-big');if(rb){rb.textContent=v;bump(rb)}updCur()}
 function updCur(){var a=S.active,e=a&&a.entries[a.idx],c=$('cur-cell');if(e&&c)c.textContent=fmtSet(draft(),e.kind)}
-function updW(){var a=S.active,e=a.entries[a.idx],d=draft(),el=$('w-in');if(el){el.value=n(d.w);el.style.cssText=bigStyle(n(d.w));bump(el)}updCur();var j=$('jump');if(j){var m=jumpMsg(e,d,bestFor(exKey(e.name,e.optionName)));j.hidden=!m;j.querySelector('p').textContent=m}}
+function updW(){setTimeout(updLvl);var a=S.active,e=a.entries[a.idx],d=draft(),el=$('w-in');if(el){el.value=n(d.w);el.style.cssText=bigStyle(n(d.w));bump(el)}updCur();var j=$('jump');if(j){var m=jumpMsg(e,d,bestFor(exKey(e.name,e.optionName)));j.hidden=!m;j.querySelector('p').textContent=m}}
 VIEW.log=function(){var a=S.active;if(!a)return VIEW.today();var e=a.entries[a.idx];if(!e)return VIEW.active();
   var eq=eqOf(e),d=draft(),key=exKey(e.name,e.optionName),L=lastFor(key),ls=L?real(L.e.sets):[],best=bestFor(key),LA=lastAny(key),time=eq==='time',i=e.sets.length,ed=d.edit!=null?d.edit:null,ci=ed!=null?ed:i,ref=ls[ci]||ls[ls.length-1],o=optRec(e),pop=V.pop,np=V.newPlate,st=stepOf(e);V.pop=null;V.newPlate=null;
   var setLbl=(ed!=null?'Editing ':'')+(time?'Round ':term('set','Set')+' ')+(ci+1)+(ed==null&&i<e.target?' of '+e.target:'')+(ed==null&&!time?'<span class="tgts"><button class="tgtb" data-a="tgt" data-d="-1" aria-label="One set fewer"'+(e.target<=Math.max(1,i)?' disabled':'')+'>−</button><button class="tgtb" data-a="tgt" data-d="1" aria-label="One more set"'+(e.target>=10?' disabled':'')+'>+</button></span>':'');
@@ -1079,6 +1104,7 @@ VIEW.log=function(){var a=S.active;if(!a)return VIEW.today();var e=a.entries[a.i
   else if(eq==='body'){h+='<div class="mt8"><span class="lbl">'+setLbl+'</span><div class="bigrow"><span class="bignum" id="r-big">'+d.r+'</span><span class="unit">reps</span></div></div>';
     h+='<div class="step mt8"><button data-a="extraW" data-d="-1" aria-label="Less extra weight">−</button><span><span class="soft sm">Extra weight</span><span class="num" style="font-size:30px">'+n(d.w)+'</span><span class="soft sm">'+S.unit+'</span></span><button data-a="extraW" data-d="1" aria-label="More extra weight">+</button></div>'}
   else h+='<div class="mt8"><span class="lbl">'+setLbl+'</span><div class="bigrow"><span class="bignum" id="r-big">'+d.r+'</span><span class="unit">min</span></div></div>';
+  if(!time)h+=lvlHTML(e,d);
   h+='<div class="lbl mt16">'+(time?'Minutes':term('reps','Reps')+(e.uni?' each side':''))+'</div><div class="repsbox">'+wheel('wh-r',repVals(d.r,time),d.r,'h','reps',function(v){return v},time?'Minutes':'Reps',setR)+'</div>';
   h+='<div class="chips mt12">'+(time||S.guide?'':'<button class="chip'+(d.warm?' on':' dash')+'" data-a="warm" aria-pressed="'+(d.warm?'true':'false')+'">Warm-up set</button>')+(time||!slotFor(e)||!(e.uni||uniOK(e))?'':'<button class="chip'+(e.uni?' on':' dash')+'" data-a="uniT" aria-pressed="'+(e.uni?'true':'false')+'">One side at a time</button>')+'<button class="chip'+(e.pain?' on':' dash')+'" data-a="pain" aria-pressed="'+(e.pain?'true':'false')+'">Felt pain</button></div>';
   if(e.uni&&!time)h+='<p class="quiet sm mt8">One arm or one leg at a time. Log the weight for one side and the reps for each side. Kept apart from your two-sided history.</p>';
@@ -1328,6 +1354,10 @@ var LIM={soon:['Same session again within','hours',12,96,12],streak:['Days in a 
 function sw(act,k,on,label){return'<button class="sw" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+esc(label)+'" data-a="'+act+'" data-k="'+k+'"><i></i></button>'}
 VIEW.profile=function(){var nm=(S.profile&&S.profile.name||'').trim(),ws=S.workouts,h=top('home','Profile');
   h+='<div class="mt16" style="display:flex;align-items:center;gap:16px"><span class="avatar big">'+(nm?esc(nm.charAt(0).toUpperCase()):I.user)+'</span><div style="min-width:0;flex:1"><label class="vh" for="prof-name">Your name</label><input class="field" id="prof-name" data-c="profName" value="'+esc(nm)+'" placeholder="Add your name" maxlength="30" autocomplete="off" style="font-size:20px;font-weight:600"><p class="quiet sm mt4">'+(ws.length?'Training since '+esc(new Date(ws[0].end).toLocaleDateString(undefined,{month:'long',year:'numeric'})):'No workouts yet')+'</p></div></div>';
+  var pf=S.profile||{},sx=pf.sex||'';
+  h+='<h2 class="lbl mt24">Strength levels</h2><p class="quiet sm mt4">A rough guide on barbell and dumbbell lifts, from Beginner to Elite. It uses your body weight and stays on this phone.</p>'+
+    '<div class="inline mt8" style="gap:12px;align-items:center"><label class="soft sm" for="prof-bw" style="min-width:92px">Body weight</label><input class="field" id="prof-bw" data-c="profBw" inputmode="decimal" value="'+(pf.bw?n(pf.bw):'')+'" placeholder="e.g. '+(S.unit==='lb'?'165':'75')+'" style="max-width:120px"><span class="soft sm">'+S.unit+'</span></div>'+
+    '<div class="chips mt8" role="group" aria-label="Which levels to compare with">'+[['m','Men\'s levels'],['f','Women\'s levels'],['off','Off']].map(function(x){var on=sx===x[0];return'<button class="chip'+(on?' on':'')+'" data-a="profSex" data-s="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(S.sample)h+='<p class="quiet sm mt12">These numbers include the example workouts.</p>';
   if(ws.length){var sets=0,vol=0,bests=0;ws.forEach(function(w,i){w.entries.forEach(function(e){sets+=real(e.sets).length});vol+=volOf(w);bests+=bestsIn(i)});var wk=weekRun();
     h+='<div class="tiles mt16" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span class="num" style="font-size:40px">'+ws.length+'</span><span class="soft sm">workouts</span></div><div class="tile"><span class="num" style="font-size:40px">'+wk+'</span><span class="soft sm">week'+(wk===1?'':'s')+' in a row</span></div><div class="tile"><span class="num" style="font-size:40px">'+fmtVol(vol)+'</span><span class="soft sm">'+S.unit+' lifted</span></div><div class="tile"><span class="num acc" style="font-size:40px">'+bests+'</span><span class="soft sm">new bests</span></div></div>';
@@ -1530,6 +1560,7 @@ var ACT={
   editBack:function(){if(V.back==='editProgram')go('editProgram',{id:V.backId});else go('session',{id:V.id,ramp:V.ramp})},
   delSlot:function(d){twoTap('dx'+d.id,function(){var x=slotById(d.id);if(x){x.s.slots=x.s.slots.filter(function(sl){return sl.id!==d.id});V.open=null;save()}render()})},
   slotUp:function(d){var x=slotById(d.id);if(!x)return;var i=x.s.slots.indexOf(x.sl);if(i>0){x.s.slots.splice(i,1);x.s.slots.splice(i-1,0,x.sl);save();render()}},
+  profSex:function(d){S.profile=S.profile||{};S.profile.sex=d.s;save();render()},
   tgt:function(d){var a=S.active,e=a&&a.entries[a.idx];if(!e)return;e.target=Math.min(10,Math.max(1,e.sets.length,e.target+ +d.d));save();render()},
   slotSets:function(d){var x=slotById(d.id);if(!x)return;x.sl.sets=Math.min(10,Math.max(1,x.sl.sets+ +d.d));save();render()},
   unit:function(d){S.unit=d.u;save();render()},stepSize:function(d){S.step=+d.s;save();render()},
@@ -1541,7 +1572,8 @@ var CHG={
   weight:function(v){var x=parseFloat(String(v).replace(',','.'));if(isFinite(x)&&x>=0&&x<2000){var d=draft();d.w=+x.toFixed(2);d.plates=null;save()}render()},
   reps:function(v){var x=parseInt(v,10);if(isFinite(x)&&x>0&&x<1000){draft().r=x;save()}render()},
   exSel:function(v){V.key=v;render()},
-  profName:function(v){S.profile=S.profile||{};S.profile.name=v.trim().slice(0,30);save();render()},
+  profBw:function(v){S.profile=S.profile||{};var x=parseFloat(String(v).replace(',','.'));S.profile.bw=x>20&&x<400?x:null;save();render()},
+profName:function(v){S.profile=S.profile||{};S.profile.name=v.trim().slice(0,30);save();render()},
   pName:function(v){S.programs.forEach(function(p){if(p.id===V.id&&v.trim())p.name=v.trim()});save()},
   sName:function(v,d){var s=findSession(d.id);if(s&&v.trim()){s.name=v.trim();save()}},
   sExtra:function(v,d,el){var s=findSession(V.id);if(s){s.extra=el.checked;save()}},
