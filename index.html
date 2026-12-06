@@ -1015,21 +1015,28 @@ function barSvg(bar,pl,np,one){var W=342,H=112,cy=56,xR=226,g='',x=xR+8,tot=0,DI
     g+='<rect class="pl'+nw+' r" data-a="rmPlate" data-i="'+k+'" x="'+x.toFixed(1)+'" y="'+(cy-D.h/2)+'" width="'+w.toFixed(1)+'" height="'+D.h+'" rx="2" fill="'+D.c+'"'+st+'/>';
     if(!one)g+='<rect class="pl'+nw+' l" data-a="rmPlate" data-i="'+k+'" x="'+lx.toFixed(1)+'" y="'+(cy-D.h/2)+'" width="'+w.toFixed(1)+'" height="'+D.h+'" rx="2" fill="'+D.c+'"'+st+'/>';x+=(D.w+2)*sc});
   return'<svg class="barsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar of '+n(bar)+' '+S.unit+(pl.length?' with '+pl.map(n).join(', ')+(one?' on one side':' on each side'):', no plates')+'">'+g+'</svg>'}
-/* Plate-loaded machine: the lever arm with its loading horn, plates slide on from the arm outward. */
-function hornSvg(pl,np,one){var W=342,H=124,cy=60,x0=96,g='',x=x0+8,tot=0,DIM={};
+/* Plate-loaded machine seen from the front: seat in the middle, a lever arm each side with a loading peg.
+   One side at a time: the arm you're not using is greyed out and empty. */
+function hornSvg(pl,np,one){var W=342,H=150,cy=70,g='',tot=0,DIM={};
   var ps=plateSet();ps.forEach(function(p,i){var hh=[104,96,86,72,54,42,32][i],ww=[13,12,11,10,8,7,6][i];DIM[p]={h:hh,w:ww,c:i<2?'#FFFFFF':i<4?'#B9B9BF':'#2A2A2E'}});
-  pl.forEach(function(p){tot+=DIM[p].w+2});var sc=tot>196?196/tot:1;
-  g+='<path d="M30 118 L58 118 L52 104 L36 104 Z" fill="#2A2A2E" stroke="#3A3A40"/>'+
-    '<rect x="62" y="6" width="22" height="108" rx="6" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2" transform="rotate(-12 73 110)"/>'+
-    '<circle cx="73" cy="108" r="7" fill="#2A2A2E" stroke="#9A9AA0" stroke-width="2"/>'+
-    '<rect x="30" y="8" width="34" height="9" rx="4.5" fill="#3A3A40" transform="rotate(-12 73 110)"/>'+
-    '<rect x="'+(x0-14)+'" y="'+(cy-6)+'" width="16" height="12" rx="2" fill="#3A3A40"/>'+
-    '<rect x="'+x0+'" y="'+(cy-14)+'" width="7" height="28" rx="2" fill="#9A9AA0"/>'+
-    '<rect x="'+(x0+7)+'" y="'+(cy-6)+'" width="'+(W-x0-14)+'" height="12" rx="4" fill="#B9B9BF"/>'+
-    '<rect x="'+(W-9)+'" y="'+(cy-7)+'" width="5" height="14" rx="2" fill="#9A9AA0"/>';
-  pl.forEach(function(p,k){var D=DIM[p],w=D.w*sc,st=D.c==='#2A2A2E'?' stroke="#9A9AA0" stroke-width="1"':'',nw=np===k?' new':'';
-    g+='<rect class="pl'+nw+' r" data-a="rmPlate" data-i="'+k+'" x="'+x.toFixed(1)+'" y="'+(cy-D.h/2)+'" width="'+w.toFixed(1)+'" height="'+D.h+'" rx="2" fill="'+D.c+'"'+st+'/>';x+=(D.w+2)*sc});
-  return'<svg class="barsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Machine arm with '+(pl.length?pl.map(n).join(', ')+' '+S.unit:'no plates')+(one?' on the side you are using':' on each side')+'">'+g+'</svg>'}
+  pl.forEach(function(p){tot+=DIM[p].w+2});var sc=tot>78?78/tot:1;
+  var arm=function(side,on){var m=side<0,X=function(x){return m?W-x:x},op=on?'':' opacity=".22"',o='<g'+op+'>';
+    /* lever from the top pivot out to the peg, handle hanging below, the peg pointing outward */
+    o+='<path d="M'+X(178)+' 22 L'+X(236)+' '+(cy-4)+'" stroke="#3A3A40" stroke-width="12" stroke-linecap="round" fill="none"/>'+
+      '<path d="M'+X(222)+' '+(cy+4)+' L'+X(214)+' '+(cy+38)+'" stroke="#3A3A40" stroke-width="5" stroke-linecap="round"/>'+
+      '<rect x="'+(m?X(222)-6:X(222)-4)+'" y="'+(cy+30)+'" width="10" height="16" rx="3" fill="#9A9AA0"/>'+
+      '<rect x="'+(m?X(246):X(236))+'" y="'+(cy-14)+'" width="10" height="28" rx="2" fill="#9A9AA0"/>'+
+      '<rect x="'+(m?X(334):X(246))+'" y="'+(cy-6)+'" width="88" height="12" rx="4" fill="#B9B9BF"/>';
+    if(on){var x=250;pl.forEach(function(p,k){var D=DIM[p],w=D.w*sc,st=D.c==='#2A2A2E'?' stroke="#9A9AA0" stroke-width="1"':'',nw=np===k?' new':'',px=m?W-x-w:x;
+      o+='<rect class="pl'+nw+(m?' l':' r')+'" data-a="rmPlate" data-i="'+k+'" x="'+px.toFixed(1)+'" y="'+(cy-D.h/2)+'" width="'+w.toFixed(1)+'" height="'+D.h+'" rx="2" fill="'+D.c+'"'+st+'/>';x+=(D.w+2)*sc})}
+    return o+'</g>'};
+  /* arms sit behind the seat; frame: base, post, seat and back pad, pivot */
+  g+=arm(-1,!one)+arm(1,true);g+='<rect x="96" y="'+(H-10)+'" width="150" height="7" rx="3" fill="#2A2A2E"/><rect x="166" y="104" width="10" height="'+(H-112)+'" fill="#2A2A2E"/>'+
+    '<rect x="154" y="18" width="34" height="78" rx="8" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>'+
+    '<rect x="142" y="96" width="58" height="12" rx="5" fill="#1A1A1D" stroke="#3A3A40" stroke-width="2"/>'+
+    '<circle cx="171" cy="18" r="7" fill="#2A2A2E" stroke="#9A9AA0" stroke-width="2"/>';
+  if(one)g+='<text x="58" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="#9A9AA0">not used</text><text x="284" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="#FFFFFF">your side</text>';
+  return'<svg class="barsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plate-loaded machine, '+(pl.length?pl.map(n).join(', ')+' '+S.unit:'no plates')+(one?' on the side you are using':' on each side')+'">'+g+'</svg>'}
 /* Plate-loaded machine used one side at a time: you load one side and log that side, like a dumbbell per hand. */
 function plMult(e){return eqOf(e)==='plate'&&e.uni?1:2}
 function setW(v){var d=draft();d.w=v;updW()}
