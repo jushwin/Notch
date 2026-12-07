@@ -360,7 +360,13 @@ button.row:active{background:var(--surface)}
 .arow.next .erow-body .nm b{color:var(--fg)}.arow.next .st{color:var(--fg)}
 .arow.next::before{content:'';position:absolute;left:-12px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--accent)}
 .arow.done .nm b{color:var(--soft)}
-.arow.warnrow{background:var(--surface)}.arow .rmbtn.on{color:var(--accent)}.arow .erow-body .nm span.acc{color:var(--accent)}
+.arow.warnrow{background:var(--surface)}.arow .rmbtn.on{color:var(--accent)}
+.lockb{width:40px;margin-right:-8px}.lockb svg{width:20px;height:20px}.lockb.on{color:var(--fg)}.lockb .lf{fill:currentColor;fill-opacity:.18}
+.cntrow{display:flex;align-items:center;justify-content:space-between}.cntrow .inline{gap:4px;align-items:center}.cntrow .num{font-size:24px;min-width:40px;text-align:center}.chip.sq{width:44px;padding:0;justify-content:center;font-size:20px}.chip.sq:disabled{opacity:.35}
+.shufbar{display:flex;align-items:center;gap:12px;justify-content:space-between}.shufbar p{margin:0;flex:1}.shufbar .chip{flex:none}.shufbar .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ex-edit.shufin .erow{animation:shufIn .36s cubic-bezier(.2,.8,.3,1) both}#ex-edit.shufin .erow:nth-child(2){animation-delay:40ms}#ex-edit.shufin .erow:nth-child(3){animation-delay:80ms}#ex-edit.shufin .erow:nth-child(4){animation-delay:120ms}#ex-edit.shufin .erow:nth-child(5){animation-delay:160ms}#ex-edit.shufin .erow:nth-child(6){animation-delay:200ms}
+@keyframes shufIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#ex-edit.shufin .erow{animation:none}}.arow .erow-body .nm span.acc{color:var(--accent)}
 .exrow .ix{width:28px;height:28px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:18px;font-weight:700;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .exrow .ix svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .exrow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.exrow .nm b{font-size:17px;font-weight:600}.exrow .nm>span{font-size:13px;color:var(--quiet)}
@@ -698,6 +704,55 @@ function qn(s){return String(s==null?'':s).split(' · ').map(function(t){return 
 function combo(v,o,u){return[v,o,u?'One side':''].filter(Boolean).join(' · ')}
 function slotCombo(sl,o){return combo(sl.variant,(o||optOf(sl)).name,sl.uni)}
 function X(name,opts,kind){return mkSlot(name)}
+/* Shuffle: each spot in a session stands for a muscle job. Each new run of a session picks, for every spot that isn't locked, a movement for the same job that wasn't done the last time you ran that session. Movement = exercise + angle/grip; equipment follows what you last used for it. */
+var ROLES={cpress:['Chest press|Flat','Chest press|Incline','Chest press|Decline','Dips'],cfly:['Chest fly|Flat','Chest fly|Incline'],spress:['Shoulder press'],side:['Lateral raise','Upright row'],rear:['Rear delt fly','Face pull'],front:['Front raise'],traps:['Shrug'],
+  tri:['Triceps pushdown|Rope','Triceps pushdown|Bar','Overhead triceps extension','Skull crusher'],bi:['Biceps curl','Hammer curl','Preacher curl'],vpull:['Lat pulldown|Wide grip','Lat pulldown|Close grip','Lat pulldown|Underhand','Pull-up|Wide grip','Pull-up|Close grip','Pull-up|Underhand'],
+  row:['Seated row|Wide grip','Seated row|Close grip','Iso-lateral row','T-bar row','Bent-over row'],hinge:['Back extension','Deadlift|Conventional','Deadlift|Sumo'],quad:['Squat','Hack squat','Leg press','Bulgarian split squat','Lunge|Walking','Lunge|Static'],quadiso:['Leg extension'],
+  ham:['Seated leg curl','Lying leg curl','Romanian deadlift'],glute:['Hip thrust','Glute kickback'],calf:['Calf raise|Standing','Calf raise|Seated'],abs:['Crunch','Leg raise|Hanging','Leg raise|Lying','Russian twist','Ab wheel'],abd:['Hip abduction'],add:['Hip adduction']};
+/* Less usual picks come up less often. */
+var RWT={'chest press|decline':.5,'dips':.4,'pull-up|close grip':.6,'pull-up|underhand':.6,'lat pulldown|underhand':.7,'deadlift|sumo':.6,'leg raise|lying':.7,'lunge|static':.7};
+function mvKey(n,v){return(n+'|'+(v||'')).toLowerCase()}
+function roleOf(name,variant){var k=null,a=mvKey(name,variant),b=mvKey(name,'');Object.keys(ROLES).forEach(function(r){ROLES[r].forEach(function(m){var p=m.split('|'),mk=mvKey(p[0],p[1]);if(mk===a||mk===b||p[0].toLowerCase()===String(name).toLowerCase())k=k||r})});return k}
+function eqOfEntry(e){var t=String(e.optionName||'').split(' · ');return t.filter(function(x){return x!==e.variant&&x!=='One side'})[0]||''}
+/* The last workout of this session: what you did there is what the next run avoids. */
+function lastRun(sid){for(var i=S.workouts.length-1;i>=0;i--)if(S.workouts[i].sessionId===sid)return S.workouts[i];return null}
+function mvLast(n,v){for(var i=S.workouts.length-1;i>=0;i--){var es=S.workouts[i].entries;for(var j=0;j<es.length;j++){var e=es[j];if(mvKey(e.name,e.variant)===mvKey(n,v)&&e.sets.length)return{end:S.workouts[i].end,eq:eqOfEntry(e)}}}return null}
+function canShuffle(sl){return!sl.lock&&sl.kind!=='time'&&!!catFind(sl.name)&&!!roleOf(sl.name,sl.variant)}
+/* Equipment you can use for a movement: not hidden, and not plain body weight when a loaded option exists. */
+function eqFor(name){var c=catFind(name);if(!c)return[];var all=c[3].length?c[3]:[''],vis=all.filter(function(o){return(S.noEq||[]).indexOf(hidKey(c[1],{name:o}))<0}),ld=vis.filter(function(o){return o!=='Bodyweight'&&o!=='Assisted machine'});return ld.length?ld:vis}
+function pickW(list){var t=0;list.forEach(function(x){t+=x.w});var r=Math.random()*t;for(var i=0;i<list.length;i++){r-=list[i].w;if(r<=0)return list[i]}return list[list.length-1]}
+function shuffleSlot(sl,avoid,taken){var r=roleOf(sl.name,sl.variant);if(!r)return false;
+  var mv=ROLES[r].map(function(m){var p=m.split('|');return{n:p[0],v:p[1]||''}}).filter(function(m){return eqFor(m.n).length&&!taken[mvKey(m.n,m.v)]});
+  var fresh=mv.filter(function(m){return!avoid.mv[mvKey(m.n,m.v)]}),pick,eq;
+  if(fresh.length){pick=pickW(fresh.map(function(m){var L=mvLast(m.n,m.v),d=L?dayDiff(Date.now(),L.end):null;m.w=(RWT[mvKey(m.n,m.v)]||1)*(L?1+Math.min(d,42)/14:1.5);m.L=L;return m}));
+    var es=eqFor(pick.n);eq=pick.L&&es.indexOf(pick.L.eq)>=0?pick.L.eq:es[Math.floor(Math.random()*es.length)]}
+  else{/* Only one movement does this job (say, shoulder press): change the equipment instead. */
+    var same=mv.filter(function(m){return mvKey(m.n,m.v)===mvKey(sl.name,sl.variant)})[0]||mv[0];if(!same)return false;
+    var es2=eqFor(same.n),other=es2.filter(function(o){return!avoid.eq[mvKey(same.n,same.v)+'|'+o.toLowerCase()]});if(!other.length)return false;pick=same;eq=other[Math.floor(Math.random()*other.length)]}
+  var ns=mkSlot(pick.n,pick.v,eq);if(pick.v)ns.variant=pick.v;
+  sl.name=ns.name;sl.kind=ns.kind;sl.options=ns.options;sl.cur=ns.cur;sl.variants=ns.variants;sl.variant=ns.variant;sl.uni=false;taken[mvKey(sl.name,sl.variant)]=1;return true}
+/* again: also move away from what's on the list right now (the Shuffle button). */
+function shuffleSession(s,again){var w=lastRun(s.id),avoid={mv:{},eq:{}},taken={},n=0;
+  if(w)w.entries.forEach(function(e){if(!e.sets.length)return;avoid.mv[mvKey(e.name,e.variant)]=1;avoid.eq[mvKey(e.name,e.variant)+'|'+eqOfEntry(e).toLowerCase()]=1});
+  if(again)s.slots.forEach(function(sl){if(canShuffle(sl)){avoid.mv[mvKey(sl.name,sl.variant)]=1;avoid.eq[mvKey(sl.name,sl.variant)+'|'+String(optOf(sl).name||'').toLowerCase()]=1}});
+  s.slots.forEach(function(sl){if(!canShuffle(sl))taken[mvKey(sl.name,sl.variant)]=1});
+  s.slots.forEach(function(sl){if(canShuffle(sl)&&shuffleSlot(sl,avoid,taken))n++;else taken[mvKey(sl.name,sl.variant)]=1});
+  s.shuf=Date.now();save();return n}
+/* Exercises per session: − / + on the session page. Adding fills the muscle job this kind of session needs next. */
+var RPLAN=[[/push/i,'cpress side cfly tri spress cpress tri rear'],[/pull/i,'vpull row rear bi row bi traps hinge'],[/upper/i,'cpress vpull spress row bi tri side cfly'],[/leg|lower|quad|hamstring|calf|calves/i,'quad ham quadiso calf glute quad abd add'],[/full/i,'quad cpress row spress ham vpull abs calf'],
+  [/chest|pec/i,'cpress cfly cpress tri cfly spress'],[/back|lat/i,'vpull row row rear hinge bi'],[/shoulder|delt/i,'spress side rear front traps side'],[/arm|bicep|tricep/i,'bi tri bi tri bi tri'],[/glute|booty|hip/i,'glute quad ham abd glute add'],[/core|abs|ab\b|cardio/i,'abs abs abs abs']];
+function nextRole(s){var plan=null;RPLAN.some(function(r){if(r[0].test(s.name)){plan=r[1].split(' ');return true}});
+  var have={};s.slots.forEach(function(sl){var r=roleOf(sl.name,sl.variant);if(r)have[r]=(have[r]||0)+1});
+  if(!plan){plan=[];s.slots.forEach(function(sl){var r=roleOf(sl.name,sl.variant);if(r&&plan.indexOf(r)<0)plan.push(r)});if(!plan.length)return null}
+  var need={};for(var k=0;k<plan.length*2;k++){var r=plan[k%plan.length];need[r]=(need[r]||0)+1;if((have[r]||0)<need[r])return r}return plan[0]}
+function addSpot(s){var r=nextRole(s);if(!r)return null;var w=lastRun(s.id),avoid={mv:{},eq:{}},taken={};
+  if(w)w.entries.forEach(function(e){if(e.sets.length)avoid.mv[mvKey(e.name,e.variant)]=1});s.slots.forEach(function(sl){taken[mvKey(sl.name,sl.variant)]=1});
+  var p=ROLES[r][0].split('|'),sl=mkSlot(p[0],p[1]);if(p[1])sl.variant=p[1];
+  if(!shuffleSlot(sl,avoid,taken)){avoid.mv={};if(!shuffleSlot(sl,avoid,taken)&&taken[mvKey(sl.name,sl.variant)])return null}
+  s.slots.push(sl);save();return sl}
+function dropSpot(s){if(s.slots.length<=1)return null;for(var i=s.slots.length-1;i>=0;i--)if(!s.slots[i].lock)return s.slots.splice(i,1)[0];return s.slots.pop()}
+/* A new run of a session (you finished it since the last shuffle) gets fresh picks once, the first time you open it. */
+function freshen(s){if(!s||S.active||S.noShuffle)return 0;var ld=lastDone(s.id);if(!ld||ld<=(s.shuf||0))return 0;return shuffleSession(s)}
 var LIB={
   push:function(){return[mkSlot('Chest press','Flat'),mkSlot('Chest press','Incline','Dumbbell'),mkSlot('Shoulder press'),mkSlot('Lateral raise'),mkSlot('Chest fly','Flat'),mkSlot('Triceps pushdown','Rope')]},
   pull:function(){return[mkSlot('Lat pulldown','Wide grip'),mkSlot('Seated row','Close grip'),mkSlot('Iso-lateral row'),mkSlot('Face pull'),mkSlot('Biceps curl'),mkSlot('Hammer curl')]},
@@ -839,6 +894,9 @@ var I={
   edit:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z"/></svg>',
   swap:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3"/></svg>',
   down:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
+  shuf:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h2.5c3.5 0 4.5 8 8 8h2.5M1.5 12h2.5c1.3 0 2.2-1.1 3-2.6M9 6.6c.8-1.5 1.7-2.6 3-2.6h2.5M12.5 2l2 2-2 2M12.5 10l2 2-2 2"/></svg>',
+  lockOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.5"/></svg>',
+  lockOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="lf" x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>',
   checkS:'<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>',
   gearS:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2" fill="#0B0B0C"/><circle cx="13" cy="14" r="2" fill="#0B0B0C"/></svg>',
   x:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
@@ -966,12 +1024,13 @@ function streakAlert(){var L=S.limits.streak;if(!L.on||S.active)return'';var st=
 function others(p,nx){var o=p.sessions.filter(function(s){return s.id!==nx.id});
   return'<div class="mt32 gap12"><span class="lbl">Or pick another</span><div class="chips">'+o.map(function(s){return'<button class="chip" data-a="pickHero" data-id="'+s.id+'">'+esc(s.name)+'</button>'}).join('')+'<button class="chip dash" data-a="quick">Quick workout</button></div></div>'}
 
-VIEW.session=function(){var s=findSession(V.id);if(!s)return VIEW.today();var ramp=V.ramp?currentRamp():null,ld=lastDone(s.id);
+VIEW.session=function(){var s=findSession(V.id);if(!s)return VIEW.today();freshen(s);var ramp=V.ramp?currentRamp():null,ld=lastDone(s.id);
   var h=top('home',prog().name);
   h+='<h1 class="disp mt12" style="font-size:'+Math.min(84,dispSize(s.name))+'px">'+esc(s.name)+'</h1><p class="soft mt8">'+s.slots.length+' exercise'+(s.slots.length===1?'':'s')+' · '+(ld?'last done '+ago(ld).toLowerCase():'not done yet')+'</p>';
   var gs=sessGroups(s),si=sessImg(s);if(gs.length||si){var wk=gs.length?'Works '+gs.join(', ').replace(/, ([^,]*)$/,' and $1').toLowerCase():'';h+=si?'<figure class="simg mt16"><img src="'+si+'" alt="" decoding="async">'+(wk?'<figcaption class="soft">'+wk+'</figcaption>':'')+'</figure>':'<div class="mrow mt16">'+muscleMap(sessMus(s))+'<span class="soft">'+wk+'</span></div>'}
   if(!V.ramp)h+=soonAlert(s);
-  if(!s.slots.length){var sg=sugFor(s.name);h+='<div class="empty mt24"><b>Add your first exercises</b><p class="soft">Exercises you add here are saved to '+esc(s.name)+' and come back every time you do it.</p>'+(sg.list.length?'<span class="lbl mt8">Quick add for '+esc(s.name)+'</span><div class="chips">'+sg.list.map(function(n){return'<button class="chip dash" data-a="sugAdd" data-n="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+'<button class="addbtn" data-a="libOpen" data-for="session" data-g="'+sg.g+'">+ '+(sg.list.length?'Browse all exercises':'Add exercises')+'</button></div>'}
+  if(!s.slots.length){var sg=sugFor(s.name);h+='<div class="empty mt24"><b>Add your first exercises</b><p class="soft">Pick the muscles this session works. Each time you come back, Notch swaps in different exercises for the same muscles.</p>'+(sg.list.length?'<span class="lbl mt8">Quick add for '+esc(s.name)+'</span><div class="chips">'+sg.list.map(function(n){return'<button class="chip dash" data-a="sugAdd" data-n="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+'<button class="addbtn" data-a="libOpen" data-for="session" data-g="'+sg.g+'">+ '+(sg.list.length?'Browse all exercises':'Add exercises')+'</button></div>'}
+  if(s.slots.length){var shN=s.slots.filter(canShuffle).length,ld0=lastDone(s.id),isNew=ld0&&(s.shuf||0)>ld0;h+='<div class="shufbar mt24"><p class="soft sm">'+(S.noShuffle?'Shuffle is off. You get this list every time.':isNew?'New picks since your last '+esc(s.name)+'. Lock one to keep it every time.':'Next time you open '+esc(s.name)+', unlocked exercises change to new ones for the same muscles.')+'</p>'+(shN&&!S.noShuffle?'<button class="chip" data-a="reshuffle">'+I.shuf+'Shuffle</button>':'')+'</div><div class="cntrow mt16"><span class="lbl">Exercises</span><div class="inline"><button class="chip sq" data-a="spotDn" aria-label="One fewer exercise"'+(s.slots.length<=1?' disabled':'')+'>−</button><span class="num" aria-live="polite">'+s.slots.length+'</span><button class="chip sq" data-a="spotUp" aria-label="One more exercise"'+(s.slots.length>=10?' disabled':'')+'>+</button></div></div>'}
   if(s.slots.length)h+='<p class="quiet sm mt16">Drag to reorder. Tap a grey box to change the variation or equipment.</p><div class="mt8" id="ex-edit" style="border-top:1px solid var(--hair)">'+editRows(s,true)+'</div>';
   var f='<div class="foot">';
   if(S.active)f+='<button class="main" data-a="go" data-v="active">Resume '+esc(S.active.sessionName)+I.arrow+'</button>';
@@ -1384,7 +1443,7 @@ function editRows(s,info){return s.slots.map(function(sl){var o=optOf(sl),sub=sl
   if(info){var L=lastAny(exKey(sl.name,slotCombo(sl,o))),d=L?dayDiff(Date.now(),L.wk.end):null,tg=slotTag(sl,o,L,d);more=tg.charAt(0)==='<'?tg:'<small class="quiet">'+(L&&d<=30?esc(ago(L.wk.end)):!L?'New':'')+(L&&d<=30||!L?' · ':'')+esc(tg)+'</small>'}
   var canOpt=sl.kind!=='time'&&(sl.options.length>1||(sl.variants||[]).length>1||sl.options.length===1&&sl.options[0].name);
   return'<div class="erow" data-id="'+sl.id+'"><div class="erow-main"><button class="handle" data-id="'+sl.id+'" aria-label="Move '+esc(sl.name)+'. Drag, or use the arrow keys"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg></button>'+
-    '<div class="erow-body">'+gIcon(sl.name,(optOf(sl)||{}).name,sl.variant)+'<span class="nm"><b>'+esc(sl.name)+'</b>'+(canOpt?'<button class="optb" data-a="slotOpt" data-id="'+sl.id+'" aria-label="Change variation or equipment for '+esc(sl.name)+'"><span>'+esc(qn(sub)||'Options')+'</span>'+I.down+'</button>':sub?'<span>'+esc(sub)+'</span>':'')+more+'</span></div><button class="rmbtn" data-a="rmSlot" data-id="'+sl.id+'" aria-label="Remove '+esc(sl.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button></div></div>'}).join('')}
+    '<div class="erow-body">'+gIcon(sl.name,(optOf(sl)||{}).name,sl.variant)+'<span class="nm"><b>'+esc(sl.name)+'</b>'+(canOpt?'<button class="optb" data-a="slotOpt" data-id="'+sl.id+'" aria-label="Change variation or equipment for '+esc(sl.name)+'"><span>'+esc(qn(sub)||'Options')+'</span>'+I.down+'</button>':sub?'<span>'+esc(sub)+'</span>':'')+more+'</span></div>'+(info&&!S.noShuffle&&sl.kind!=='time'&&catFind(sl.name)&&roleOf(sl.name,sl.variant)?'<button class="rmbtn lockb'+(sl.lock?' on':'')+'" data-a="lockSlot" data-id="'+sl.id+'" aria-pressed="'+!!sl.lock+'" aria-label="'+(sl.lock?'Unlock ':'Keep ')+esc(sl.name)+(sl.lock?'. It will shuffle again':' every time')+'">'+(sl.lock?I.lockOn:I.lockOff)+'</button>':'')+'<button class="rmbtn" data-a="rmSlot" data-id="'+sl.id+'" aria-label="Remove '+esc(sl.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button></div></div>'}).join('')}
 function moveSlot(s,id,to){var i=-1;s.slots.forEach(function(sl,k){if(sl.id===id)i=k});if(i<0||to===i)return;var sl=s.slots.splice(i,1)[0];s.slots.splice(Math.max(0,Math.min(s.slots.length,to)),0,sl);save()}
 function bindDrag(){var list=$('ex-edit'),s=findSession(V.id);if(!list||!s)return;
   list.querySelectorAll('.handle').forEach(function(hd){
@@ -1527,6 +1586,10 @@ var ACT={
   saveSet:function(){var a=S.active,e=a.entries[a.idx],x=draft(),r=x.edit,z=e.sets[r];if(r==null||!z)return;var key=exKey(e.name,e.optionName);z.w=x.w;z.r=x.r;if(x.warm)z.warm=true;else delete z.warm;delete z.best;
     var hb=bestFor(key);if(!z.warm&&hb&&better(z,hb)&&!(z.w===hb.w&&z.r===hb.r))z.best=true;a.draft=null;V.pop=r;save();render();buzz(10);toast((e.kind==='time'?'Round ':'Set ')+(r+1)+' updated')},
   libOpen:function(d){V.lib={for:d.for,id:V.id,sel:{},g:d.g||'All',q:''};render();V.lib.shown=true},
+  lockSlot:function(d){var x=slotById(d.id);if(!x)return;x.sl.lock=!x.sl.lock;save();buzz(6);render();toast(x.sl.lock?'<b>'+esc(x.sl.name)+'</b> stays every time':'<b>'+esc(x.sl.name)+'</b> will shuffle again')},
+  spotUp:function(){var s=findSession(V.id);if(!s||s.slots.length>=10)return;var sl=addSpot(s);buzz(6);render();if(!sl)toast('Use + Add exercises to pick one yourself')},
+  spotDn:function(){var s=findSession(V.id);if(!s)return;var sl=dropSpot(s);if(!sl)return;save();buzz(6);render();toast('<b>'+esc(sl.name)+'</b> taken off')},
+  reshuffle:function(){var s=findSession(V.id);if(!s)return;var n=shuffleSession(s,true);buzz(8);render();var b=document.getElementById('ex-edit');if(b)b.classList.add('shufin');if(!n)toast('No other picks for these muscles right now')},
   sugAdd:function(d){var s=findSession(V.id);if(!s)return;s.slots.push(mkSlot(d.n));save();buzz(6);render();toast('<b>'+esc(d.n)+'</b> added to '+esc(s.name))},
   libClose:function(){V.lib=null;render()},
   libGroup:function(d){if(V.lib.g===d.g)return;V.lib.g=d.g;V.sheetTop0=true;render()},
